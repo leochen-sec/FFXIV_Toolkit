@@ -1,0 +1,116 @@
+/* ===== Design tokens ===== */
+/* 風格：深色儀表板 + 艾歐澤亞金（夜空藍底、金色強調、水晶藍資訊色） */
+
+:root {
+  --font-sans: 'Inter', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif;
+  --font-serif: 'Noto Serif TC', 'Noto Sans TC', serif;
+
+  --fs-xs: 0.75rem;   /* 12 */
+  --fs-sm: 0.8125rem; /* 13 */
+  --fs-md: 0.875rem;  /* 14 */
+  --fs-base: 0.9375rem; /* 15 */
+  --fs-lg: 1.0625rem; /* 17 */
+  --fs-xl: 1.25rem;   /* 20 */
+  --fs-2xl: 1.625rem; /* 26 */
+
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-full: 999px;
+
+  --header-h: 60px;
+  --mobile-nav-h: 64px;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 120ms;
+  --dur: 180ms;
+  --dur-slow: 260ms;
+}
+
+/* 深色（預設） */
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0a0e1a;
+  --bg-grad-1: rgba(80, 110, 200, 0.10);
+  --bg-grad-2: rgba(217, 181, 106, 0.06);
+  --header-bg: rgba(10, 14, 26, 0.82);
+  --surface: #10172d;
+  --surface-2: #151d38;
+  --surface-3: #1c2647;
+  --surface-sunken: #0c1224;
+  --border: #222c50;
+  --border-strong: #34437a;
+
+  --text: #e8ebf4;
+  --text-2: #b0b8cf;
+  --text-3: #8a93ad;
+
+  --gold: #d9b56a;
+  --gold-strong: #f0d08a;
+  --gold-soft: rgba(217, 181, 106, 0.13);
+  --gold-line: rgba(217, 181, 106, 0.38);
+  --on-gold: #1b1406;
+
+  --crystal: #86b6ff;
+  --crystal-soft: rgba(134, 182, 255, 0.13);
+  --success: #5cd69b;
+  --success-soft: rgba(92, 214, 155, 0.13);
+  --warning: #f2b45a;
+  --warning-soft: rgba(242, 180, 90, 0.13);
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.13);
+
+  --focus: #f0d08a;
+  --shadow-sm: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.55);
+  --icon-bg: #0b1122;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f4f2ec;
+  --bg-grad-1: rgba(70, 110, 200, 0.07);
+  --bg-grad-2: rgba(176, 129, 36, 0.07);
+  --header-bg: rgba(250, 248, 243, 0.86);
+  --surface: #ffffff;
+  --surface-2: #f8f6f1;
+  --surface-3: #efeadf;
+  --surface-sunken: #f1eee6;
+  --border: #e2dccd;
+  --border-strong: #cbc1aa;
+
+  --text: #191e2b;
+  --text-2: #444c62;
+  --text-3: #646b80;
+
+  --gold: #8a6416;
+  --gold-strong: #6c4d0c;
+  --gold-soft: rgba(176, 129, 36, 0.12);
+  --gold-line: rgba(138, 100, 22, 0.35);
+  --on-gold: #ffffff;
+
+  --crystal: #2459b8;
+  --crystal-soft: rgba(36, 89, 184, 0.09);
+  --success: #17794f;
+  --success-soft: rgba(23, 121, 79, 0.1);
+  --warning: #9a5b00;
+  --warning-soft: rgba(154, 91, 0, 0.1);
+  --danger: #b93a2a;
+  --danger-soft: rgba(185, 58, 42, 0.09);
+
+  --focus: #8a6416;
+  --shadow-sm: 0 1px 2px rgba(60, 45, 10, 0.06);
+  --shadow-md: 0 1px 2px rgba(60, 45, 10, 0.05), 0 8px 24px rgba(60, 45, 10, 0.07);
+  --shadow-pop: 0 12px 32px rgba(60, 45, 10, 0.16);
+  --icon-bg: #2a2f3d;
+}

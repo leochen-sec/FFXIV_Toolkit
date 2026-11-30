@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-Hant-TW" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="FF14 公會合建製作材料計算機：飛空艇、潛水艇、房屋外觀、乙太轉輪的階段繳納與配方材料一次算清。" />
+    <meta name="theme-color" content="#0b1020" />
+    <title>公會合建計算機 · FF14 工具箱</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="preconnect" href="https://v2.xivapi.com" crossorigin />
+    <script>
+      // 在首次繪製前套用主題，避免閃爍
+      try {
+        var t = localStorage.getItem('ff14tool.theme');
+        if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

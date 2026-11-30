@@ -1,0 +1,9 @@
+node_modules
+dist
+data-raw
+*.log
+.DS_Store
+
+# Claude Code：本機設定與第三方技能（可依 skills-lock.json 重新安裝）不上傳
+.claude/settings.local.json
+.claude/skills/

@@ -1698,15 +1698,25 @@
   gap: 2px;
   min-width: 0;
 }
-.item-link {
-  text-decoration: none;
-  align-self: flex-start;
+/* 物品名稱：點一下複製（外觀維持純文字，只在滑過時提示可點） */
+.copy-name {
+  display: block;
   max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+  align-self: flex-start;
+  cursor: copy;
+  transition: color var(--dur) var(--ease-out);
 }
-.item-link:hover {
+.copy-name:hover {
   color: var(--gold-strong);
-  text-decoration: underline;
+  text-decoration: underline dotted;
   text-underline-offset: 3px;
+}
+.copy-name:active {
+  opacity: 0.7;
 }
 .mat-qty {
   text-align: right;
@@ -1833,13 +1843,11 @@
 .tree-toggle svg.rot {
   transform: rotate(90deg);
 }
+/* 省略號由內層 .copy-name 處理；這裡不裁切，鍵盤焦點框才不會被切掉 */
 .tree-name {
   flex: 1;
   min-width: 0;
   font-size: var(--fs-md);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .tree-job {
   display: inline-flex;

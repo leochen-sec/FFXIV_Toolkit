@@ -14,8 +14,8 @@ import {
   Swords,
 } from 'lucide-react';
 import { useMemo, useState, type ReactNode } from 'react';
-import { CopyButton, GameIcon, OwnedInput, Segmented } from '../../components/ui';
-import { CRAFTER_JOB_ICON, fmt, garlandUrl } from '../../lib/xiv';
+import { CopyButton, CopyName, GameIcon, OwnedInput, Segmented } from '../../components/ui';
+import { CRAFTER_JOB_ICON, fmt } from '../../lib/xiv';
 import { buildTree, isChecked, type CalcResult, type CraftStep, type RawEntry, type RawSource, type TreeNode } from './calc';
 import { ArtisanExport } from './ArtisanExport';
 import { GbrExport } from './GbrExport';
@@ -160,12 +160,8 @@ function Stat({ icon, label, value, unit, hint }: { icon: ReactNode; label: stri
   );
 }
 
-function ItemLink({ data, id }: { data: CraftData; id: number }) {
-  return (
-    <a className="item-name item-link" href={garlandUrl(id)} target="_blank" rel="noreferrer noopener" title="在 Garland Tools 查看">
-      {data.items[id]?.n ?? `#${id}`}
-    </a>
-  );
+function ItemName({ data, id }: { data: CraftData; id: number }) {
+  return <CopyName name={data.items[id]?.n ?? `#${id}`} className="item-name" />;
 }
 
 function CheckBox({
@@ -222,7 +218,7 @@ function RawTab({ data, rows, state, actions }: { data: CraftData; rows: RawEntr
                     />
                     <GameIcon icon={it?.i ?? 0} size={32} />
                     <span className="mat-name">
-                      <ItemLink data={data} id={r.itemId} />
+                      <ItemName data={data} id={r.itemId} />
                       <span className="badges">
                         {it?.p !== undefined && <span className="badge badge-gold">NPC {fmt(it.p)} Gil</span>}
                         {r.bought && (
@@ -332,7 +328,7 @@ function CraftTab({
                   />
                   <GameIcon icon={it?.i ?? 0} size={32} />
                   <span className="mat-name">
-                    <ItemLink data={data} id={r.itemId} />
+                    <ItemName data={data} id={r.itemId} />
                     <span className="craft-meta">
                       <GameIcon icon={CRAFTER_JOB_ICON(r.recipe.j)} size={16} className="job-icon" />
                       {data.jobs[r.recipe.j]} Lv.{r.recipe.l}
@@ -414,7 +410,7 @@ function SupplyTab({
           <li key={s.itemId} className={`mat-row ${s.need === 0 ? 'is-checked' : ''}`}>
             <GameIcon icon={it?.i ?? 0} size={32} />
             <span className="mat-name">
-              <ItemLink data={data} id={s.itemId} />
+              <ItemName data={data} id={s.itemId} />
               <span className="supply-from">
                 {s.from.map((pid) => data.items[projectById.get(pid)?.item ?? 0]?.n).join('、')}
               </span>
@@ -462,7 +458,9 @@ function TreeItem({ data, node, depth }: { data: CraftData; node: TreeNode; dept
           <span className="tree-toggle-spacer" />
         )}
         <GameIcon icon={it?.i ?? 0} size={24} />
-        <span className="tree-name">{it?.n}</span>
+        <span className="tree-name">
+          <CopyName name={it?.n ?? `#${node.itemId}`} />
+        </span>
         {node.recipe && (
           <span className="tree-job" title={`${data.jobs[node.recipe.j]} 製作 ${node.times} 次`}>
             <GameIcon icon={CRAFTER_JOB_ICON(node.recipe.j)} size={16} className="job-icon" />

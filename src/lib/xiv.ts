@@ -11,4 +11,3 @@ export const CRAFTER_JOB_ICON = (craftType: number) => 62008 + craftType;
 const nf = new Intl.NumberFormat('zh-TW');
 export const fmt = (n: number) => nf.format(n);
 
-export const garlandUrl = (itemId: number) => `https://garlandtools.org/db/#item/${itemId}`;

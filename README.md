@@ -72,6 +72,6 @@ src/
   styles/tokens.css          設計 tokens（深色／淺色）
 ```
 
-物品圖示來自 [XIVAPI](https://v2.xivapi.com)。物品名稱連結至 Garland Tools。
+物品圖示來自 [XIVAPI](https://v2.xivapi.com)。點物品名稱可直接複製名稱（方便貼到市場板或其他工具搜尋）。
 
 FINAL FANTASY XIV © SQUARE ENIX CO., LTD. 本工具為玩家自製，與官方無關。

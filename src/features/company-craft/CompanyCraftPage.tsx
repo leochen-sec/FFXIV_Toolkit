@@ -1,5 +1,6 @@
 import { AlertTriangle, Calculator, ClipboardList, LayoutGrid, Link2, Loader2 } from 'lucide-react';
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { ToastContext } from '../../lib/toast';
 import { usePersistentState } from '../../lib/usePersistentState';
 import { calculate, isChecked } from './calc';
 import { clearSharedHash, decodePlan, readSharedCode } from './share';
@@ -142,7 +143,7 @@ export default function CompanyCraftPage() {
   const rawCount = result.raw.filter((r) => r.net > 0).length;
 
   return (
-    <>
+    <ToastContext.Provider value={showToast}>
       <div className="cc-layout" data-view={view}>
         <aside className="pane pane-catalog" aria-label="專案目錄">
           <Catalog
@@ -242,6 +243,6 @@ export default function CompanyCraftPage() {
       <div className={`toast ${toast ? 'is-visible' : ''}`} role="status" aria-live="polite">
         {toast}
       </div>
-    </>
+    </ToastContext.Provider>
   );
 }

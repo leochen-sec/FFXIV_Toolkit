@@ -1,6 +1,6 @@
 import { CheckCheck, ChevronDown, ClipboardList, FileText, Filter, RotateCcw, Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import { CopyButton, GameIcon, ProgressBar, Segmented, Stepper } from '../../components/ui';
+import { CopyButton, CopyName, GameIcon, ProgressBar, Segmented, Stepper } from '../../components/ui';
 import { fmt } from '../../lib/xiv';
 import { entryProgress, phaseKey } from './calc';
 import { shareUrl } from './share';
@@ -290,7 +290,7 @@ function ProjectCard({
                         <li key={n} className={`supply-row ${d >= sets ? 'is-done' : ''}`}>
                           <GameIcon icon={it?.i ?? 0} size={32} />
                           <span className="supply-name">
-                            <span className="item-name">{it?.n}</span>
+                            <CopyName name={it?.n ?? `#${itemId}`} className="item-name" />
                             <span className="supply-spec">
                               每組 {qty} 個 × {sets} 組 = {fmt(qty * sets)}
                             </span>

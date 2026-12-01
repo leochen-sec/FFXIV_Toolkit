@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from 'react';
 import { createPortal } from 'react-dom';
+import { useToast } from '../lib/toast';
 import { iconUrl } from '../lib/xiv';
 
 const FOCUSABLE = 'button:not([disabled]), input:not([disabled]), select:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])';
@@ -303,6 +304,25 @@ export function CopyButton({
         <Copy size={15} aria-hidden="true" />
       )}
       <span aria-live="polite">{status === 'done' ? '已複製' : status === 'failed' ? '複製失敗' : label}</span>
+    </button>
+  );
+}
+
+/* ---------- 物品名稱：點一下複製 ---------- */
+export function CopyName({ name, className = '' }: { name: string; className?: string }) {
+  const toast = useToast();
+  return (
+    <button
+      type="button"
+      className={`copy-name ${className}`}
+      aria-label={`複製「${name}」`}
+      title="點一下複製名稱"
+      onClick={async () => {
+        const ok = await copyText(name);
+        toast(ok ? `已複製「${name}」` : '複製失敗：瀏覽器不允許存取剪貼簿');
+      }}
+    >
+      {name}
     </button>
   );
 }

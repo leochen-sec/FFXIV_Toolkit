@@ -65,6 +65,8 @@ function zone(tid) {
     n: placeName(t.f('PlaceName')) || `#${tid}`,
     r: ocean ? '出海垂釣' : placeName(t.f('PlaceName{Region}')) || '其他',
     ex: int(t.f('ExVersion')),
+    // 大區域的 PlaceName ID，依此排序即為遊戲釣魚筆記的大區域順序
+    ri: int(t.f('PlaceName{Region}')),
   };
   if (ocean) z.o = 1;
   const map = MapSheet.get(t.f('Map'));
@@ -117,7 +119,8 @@ for (const r of FishingSpot.rows) {
   if (!fish.length) continue;
   const z = zone(tid);
   if (!z) continue;
-  const spot = { n: name, z: tid, lv: int(r.f('GatheringLevel')), f: fish };
+  // o：遊戲釣魚筆記中的排列順序
+  const spot = { n: name, z: tid, lv: int(r.f('GatheringLevel')), o: int(r.f('Order')), f: fish };
   // 出海垂釣的釣場在船上，地圖座標沒有意義
   if (z.sf && !z.o) {
     spot.x = mapCoord(int(r.f('X')), z.sf);
@@ -144,7 +147,7 @@ for (const nb of SpearfishingNotebook.rows) {
     const it = int(SpearfishingItem.get(base.f(`Item[${i}]`))?.f('Item'));
     if (it > 0 && itemName(it) && !fish.includes(it)) fish.push(it);
   }
-  const spot = { n: name, z: tid, lv: int(nb.f('GatheringLevel')), sp: 1, f: fish };
+  const spot = { n: name, z: tid, lv: int(nb.f('GatheringLevel')), o: int(nb.key), sp: 1, f: fish };
   if (z.sf) {
     spot.x = mapCoord(int(nb.f('X')), z.sf);
     spot.y = mapCoord(int(nb.f('Y')), z.sf);
@@ -387,11 +390,50 @@ const inLog = new Set([
 ]);
 for (const rec of fishList) if (inLog.has(rec.id)) rec.lg = 1;
 
-// 成就門檻：計數器 202（釣魚筆記與刺魚筆記登錄數）的累計型成就
-const achievements = Achievement.rows
-  .filter((r) => int(r.f('Type')) === 1 && int(r.f('Key')) === 202 && r.f('Name'))
-  .map((r) => [r.f('Name'), int(r.f('Data[0]'))])
-  .sort((a, b) => a[1] - b[1]);
+// ---- 釣魚成就：每個系列的各階門檻與計入的魚 ----
+// 累計型成就（Type 1）以計數器 Key 分系列；達成型成就（Type 2）由其他成就組成
+const fishIdsWhere = (pred) => fishList.filter(pred).map((f) => f.id);
+const bigFishOf = (exs) => fishIdsWhere((f) => f.big && exs.includes(zones[spots[f.s[0]].z].ex));
+const SERIES = [
+  { key: 202, fish: fishIdsWhere((f) => f.lg) }, // 專研釣魚筆記：釣魚筆記＋刺魚筆記
+  { key: 267, fish: bigFishOf([0, 1, 2]) }, // 願者上鉤：新生、蒼天、紅蓮的釣場之王
+  { key: 826, fish: bigFishOf([3]) }, // 淨界太公：漆黑
+  { composite: 2834 }, // 太公仙路
+  { key: 1000, fish: bigFishOf([4]) }, // 曉月太公：曉月
+  { composite: 3379 }, // 太公封神
+  { key: 1145, fish: bigFishOf([5]) }, // 黃金太公：黃金
+];
+const achievementOf = new Map(); // 成就 ID → 所屬系列
+const achievements = [];
+for (const def of SERIES) {
+  if (def.key) {
+    const rows = Achievement.rows
+      .filter((r) => int(r.f('Type')) === 1 && int(r.f('Key')) === def.key && r.f('Name'))
+      .sort((a, b) => int(a.f('Data[0]')) - int(b.f('Data[0]')));
+    if (!rows.length) continue;
+    const series = {
+      n: rows[0].f('Name').replace(/\d+$/, ''),
+      t: rows.map((r) => [r.f('Name'), int(r.f('Data[0]'))]),
+      f: def.fish,
+    };
+    for (const r of rows) achievementOf.set(int(r.key), series);
+    achievements.push(series);
+  } else {
+    // 達成型：組成的成就放在 Key 與 Data[0…]；計入的魚＝組成成就的魚的聯集
+    const row = Achievement.get(def.composite);
+    if (!row || !row.f('Name')) continue;
+    const parts = [];
+    for (const col of ['Key', ...Array.from({ length: 8 }, (_, i) => `Data[${i}]`)]) {
+      const s = achievementOf.get(int(row.f(col)));
+      if (s && !parts.includes(s)) parts.push(s);
+    }
+    if (!parts.length) continue;
+    const fish = [...new Set(parts.flatMap((s) => s.f))];
+    const series = { n: row.f('Name'), t: [[row.f('Name'), fish.length]], f: fish, c: parts.map((s) => s.n) };
+    achievementOf.set(def.composite, series);
+    achievements.push(series);
+  }
+}
 
 fishList.sort((a, b) => a.v - b.v || a.id - b.id);
 

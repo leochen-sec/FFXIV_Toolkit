@@ -133,13 +133,21 @@ for (const f of data.fish) {
   if (fishById.get(29791)?.ot?.join() !== '2') fail('依拉絲莫龍 ocean time should be day');
 }
 
-// 7) 釣魚筆記：成就門檻遞增、最高一階可以達成；每個釣場都有魚；刺魚都知道魚影大小
+// 7) 釣魚成就：各系列門檻遞增、最高一階可以達成；每個釣場都有魚；刺魚都知道魚影大小
 {
-  const tiers = data.achievements ?? [];
-  if (!tiers.length) fail('no fishing log achievements');
-  if (!tiers.every(([, n], i) => i === 0 || n > tiers[i - 1][1])) fail('achievement tiers not ascending');
+  const series = data.achievements ?? [];
+  if (series.length < 7) fail(`expected 7 achievement series, got ${series.length}`);
+  for (const s of series) {
+    if (!s.t.every(([, n], i) => i === 0 || n > s.t[i - 1][1])) fail(`${s.n} tiers not ascending`);
+    if (s.t[s.t.length - 1][1] > s.f.length) fail(`${s.n} top tier ${s.t[s.t.length - 1][1]} > fish ${s.f.length}`);
+    for (const id of s.f) if (!fishById.has(id)) fail(`${s.n} fish ${id} missing`);
+  }
+  // 參考值：與魚糕顯示的成就總數一致（願者上鉤 204、淨界太公 45、太公仙路 249、曉月太公 40、太公封神 289）
+  const total = (name: string) => series.find((s) => s.n === name)?.f.length;
+  const expected: [string, number][] = [['願者上鉤', 204], ['淨界太公', 45], ['太公仙路', 249], ['曉月太公', 40], ['太公封神', 289]];
+  for (const [name, n] of expected) if (total(name) !== n) fail(`${name} total ${total(name)} != ${n}`);
   const logCount = data.fish.filter((f) => f.lg).length;
-  if (tiers.length && tiers[tiers.length - 1][1] > logCount) fail(`top achievement ${tiers[tiers.length - 1][1]} > log fish ${logCount}`);
+  if (total('專研釣魚筆記') !== logCount) fail('專研釣魚筆記 should count all log fish');
   for (const [id, s] of Object.entries(data.spots)) if (!s.f.length) fail(`spot ${id} has no fish`);
   for (const f of data.fish) if (f.gig === '?') fail(`${f.id} spearfish shadow size unknown`);
 }

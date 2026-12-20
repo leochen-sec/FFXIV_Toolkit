@@ -9,8 +9,19 @@ export interface FishingData {
   weathers: Record<string, Named>;
   /** 魚、釣餌、傳承錄的名稱與圖示 */
   items: Record<string, Named>;
-  /** 「專研釣魚筆記」成就：[名稱, 需要登錄的魚種數]（釣魚筆記＋刺魚筆記） */
-  achievements?: [string, number][];
+  /** 釣魚成就系列（專研釣魚筆記、願者上鉤…） */
+  achievements?: AchievementSeries[];
+}
+
+export interface AchievementSeries {
+  /** 系列名稱 */
+  n: string;
+  /** 各階：[成就名稱, 需要的魚種數] */
+  t: [string, number][];
+  /** 計入的魚 */
+  f: number[];
+  /** 達成型成就：由哪些系列組成 */
+  c?: string[];
 }
 
 export interface SourceInfo {
@@ -100,6 +111,8 @@ export interface Spot {
   y?: number;
   /** 刺魚釣場 */
   sp?: 1;
+  /** 遊戲筆記中的排列順序 */
+  o?: number;
 }
 
 export interface Zone {
@@ -108,6 +121,8 @@ export interface Zone {
   r: string;
   /** 資料片：0 = 2.x … 5 = 7.x */
   ex: number;
+  /** 大區域的 PlaceName ID（排序用） */
+  ri?: number;
   /** 出海垂釣 */
   o?: 1;
   /** 地圖 ID（例：s1t1/01） */

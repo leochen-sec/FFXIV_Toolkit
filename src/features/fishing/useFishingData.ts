@@ -3,7 +3,7 @@ import type { Fish, FishingData, Spot, Zone } from './types';
 
 type LoadState = { status: 'loading' } | { status: 'error'; error: string } | { status: 'ready'; data: FishingData };
 
-const url = (file: string) => `${import.meta.env.BASE_URL}data/${file}`;
+const url = (file: string) => `${import.meta.env.BASE_URL}data/${file}?v=${__BUILD_ID__}`;
 
 export function useFishingData() {
   const [state, setState] = useState<LoadState>({ status: 'loading' });
@@ -93,13 +93,15 @@ export function useFishIndex(data: FishingData | undefined): FishIndex | undefin
       }
       searchText.set(f.id, parts.join(' ').toLowerCase());
     }
-    // 大區域的順序：以其中最新的資料片為準（例：遠東之國含 2.x 的白銀鄉，但屬於 4.x）
+    // 大區域依其 PlaceName ID 排序（與遊戲釣魚筆記相同，出海垂釣放最後）；
+    // 沒有 ID 時退回以其中最新的資料片排序。區域內依資料片與 ID
     const zoneIds = Object.keys(data.zones).map(Number);
     const regionRank = new Map<string, [number, number]>();
     for (const id of zoneIds) {
       const z = data.zones[id];
+      const key = z.o ? Number.MAX_SAFE_INTEGER : (z.ri ?? z.ex * 1000);
       const r = regionRank.get(z.r);
-      regionRank.set(z.r, r ? [Math.max(r[0], z.ex), Math.min(r[1], id)] : [z.ex, id]);
+      regionRank.set(z.r, r ? [Math.min(r[0], key), Math.min(r[1], id)] : [key, id]);
     }
     const rank = (id: number) => regionRank.get(data.zones[id].r)!;
     const zoneOrder = zoneIds.sort((a, b) => {

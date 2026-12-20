@@ -1,7 +1,8 @@
 export const STORAGE_KEY = 'ff14tool.fishing';
 
 export type ClockScope = 'timed' | 'big' | 'col';
-export type LogKind = 'fish' | 'spear' | 'ocean';
+/** 圖鑑：釣魚筆記（含出海垂釣）或刺魚筆記 */
+export type LogKind = 'fish' | 'spear';
 
 export interface FishingState {
   v: 1;
@@ -17,7 +18,6 @@ export interface FishingState {
   };
   log: {
     kind: LogKind;
-    hideCaught: boolean;
   };
   /** 天氣預報釘選的地區 */
   weatherZones: number[];
@@ -28,7 +28,7 @@ export const emptyState = (): FishingState => ({
   caught: [],
   pinned: [],
   clock: { scope: 'timed', exps: [], hideCaught: false },
-  log: { kind: 'fish', hideCaught: false },
+  log: { kind: 'fish' },
   weatherZones: [],
 });
 
@@ -51,8 +51,7 @@ export function migrateState(raw: unknown): FishingState {
       hideCaught: clock.hideCaught === true,
     },
     log: {
-      kind: log.kind === 'spear' || log.kind === 'ocean' ? log.kind : 'fish',
-      hideCaught: log.hideCaught === true,
+      kind: log.kind === 'spear' ? 'spear' : 'fish',
     },
     weatherZones: numList(r.weatherZones),
   };

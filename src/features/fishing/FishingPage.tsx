@@ -1,7 +1,7 @@
 import { AlertTriangle, BookOpen, CloudSun, Loader2, Timer } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ToastContext } from '../../lib/toast';
-import { usePersistentState } from '../../lib/usePersistentState';
+import { useMediaQuery, usePersistentState } from '../../lib/usePersistentState';
 import { formatEt } from './eorzea';
 import { FishClock } from './FishClock';
 import { FishDetail } from './FishDetail';
@@ -10,7 +10,6 @@ import { formatClock } from './format';
 import { useNow, useStatusCache } from './hooks';
 import { STORAGE_KEY, emptyState, migrateState, toggleIn, type FishingState } from './state';
 import { buildHash, parseFishingHash, type FishView } from './route';
-import { SpotPage } from './SpotPage';
 import { useFishIndex, useFishingData } from './useFishingData';
 import { WeatherView } from './WeatherView';
 
@@ -104,13 +103,16 @@ export default function FishingPage() {
   const setLog = useCallback((fn: (c: FishingState['log']) => FishingState['log']) => setState((s) => ({ ...s, log: fn(s.log) })), [setState]);
   const toggleZone = useCallback((id: number) => setState((s) => ({ ...s, weatherZones: toggleIn(s.weatherZones, id) })), [setState]);
 
-  const detailFish = route.fish !== undefined ? index?.fishById.get(route.fish) : undefined;
+  // 寬螢幕的圖鑑釣場頁把詳細資料放在右側面板，其他情況用彈出面板
+  const wide = useMediaQuery('(min-width: 1280px)');
+  const inlineDetail = wide && route.view === 'log' && route.spot !== undefined;
+  const detailFish = route.fish !== undefined && !inlineDetail ? index?.fishById.get(route.fish) : undefined;
   const caughtSet = useMemo(() => new Set(state.caught), [state.caught]);
 
-  const spotName = route.view === 'spot' && route.spot !== undefined ? data?.spots[route.spot]?.n : undefined;
+  const spotName = route.view === 'log' && route.spot !== undefined ? data?.spots[route.spot]?.n : undefined;
   useEffect(() => {
-    const label = route.view === 'spot' ? `${spotName ?? '釣場'} · 釣場資訊` : VIEWS.find((v) => v.v === route.view)?.label;
-    document.title = `${label} · FF14 工具箱`;
+    const label = VIEWS.find((v) => v.v === route.view)?.label;
+    document.title = `${spotName ? `${spotName} · ` : ''}${label} · FF14 工具箱`;
   }, [route.view, spotName]);
 
   if (load.status === 'loading') {
@@ -173,22 +175,23 @@ export default function FishingPage() {
             />
           )}
           {route.view === 'log' && (
-            <FishLog data={data} index={index} state={state} setLog={setLog} toggleCaught={toggleCaught} setCaughtMany={setCaughtMany} openFish={openFish} />
-          )}
-          {route.view === 'weather' && <WeatherView data={data} index={index} state={state} toggleZone={toggleZone} />}
-          {route.view === 'spot' && route.spot !== undefined && (
-            <SpotPage
+            <FishLog
               data={data}
               index={index}
-              spotId={route.spot}
               state={state}
+              setLog={setLog}
               toggleCaught={toggleCaught}
               setCaughtMany={setCaughtMany}
               togglePinned={togglePinned}
               statusOf={statusOf}
               openFish={openFish}
+              closeFish={closeFish}
+              spotId={route.spot}
+              fishId={route.fish}
+              wide={wide}
             />
           )}
+          {route.view === 'weather' && <WeatherView data={data} index={index} state={state} toggleZone={toggleZone} />}
 
           <p className="fx-credit">
             釣魚條件資料：

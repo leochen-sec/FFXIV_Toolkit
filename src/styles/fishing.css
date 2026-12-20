@@ -820,186 +820,6 @@
   border-color: var(--border);
 }
 
-/* ---------- 圖鑑 ---------- */
-.fx-progress-total {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  margin-left: auto;
-  min-width: 220px;
-  font-size: var(--fs-sm);
-  color: var(--text-2);
-  font-variant-numeric: tabular-nums;
-}
-.fx-progress-total strong {
-  color: var(--gold-strong);
-}
-.fx-progress-total .progress {
-  flex: 1;
-}
-.fx-regions {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-2);
-}
-.fx-region {
-  border-radius: var(--r-lg);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  overflow: hidden;
-}
-.fx-region-head {
-  font-size: inherit;
-}
-.fx-region-toggle {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto minmax(80px, 200px);
-  align-items: center;
-  gap: var(--sp-3);
-  width: 100%;
-  min-height: 52px;
-  padding: 0 var(--sp-4);
-  text-align: left;
-  transition: background var(--dur) var(--ease-out);
-}
-.fx-region-toggle:hover:not(:disabled) {
-  background: var(--surface-3);
-}
-.fx-region-toggle:disabled {
-  cursor: default;
-}
-.fx-region-toggle .chevron {
-  color: var(--text-3);
-  transition: transform var(--dur) var(--ease-out);
-  transform: rotate(-90deg);
-}
-.fx-region-toggle[aria-expanded='true'] .chevron {
-  transform: none;
-}
-.fx-region-name {
-  font-family: var(--font-serif);
-  font-size: var(--fs-lg);
-  font-weight: 700;
-}
-.fx-region-count {
-  font-size: var(--fs-sm);
-  color: var(--text-2);
-  font-variant-numeric: tabular-nums;
-}
-.fx-region-body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-4);
-  padding: var(--sp-2) var(--sp-4) var(--sp-4);
-  border-top: 1px solid var(--border);
-}
-.fx-zone-title {
-  margin: var(--sp-2) 0;
-  font-size: var(--fs-md);
-  font-weight: 700;
-  color: var(--gold-strong);
-}
-.fx-spots {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-  gap: var(--sp-3);
-}
-.fx-spot-card {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: var(--sp-3);
-  border-radius: var(--r-md);
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-}
-.fx-spot-card-head {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-}
-.fx-spot-card-name {
-  font-weight: 600;
-}
-.fx-spot-card-meta {
-  font-size: 12px;
-  color: var(--text-3);
-  font-variant-numeric: tabular-nums;
-}
-.fx-spot-done {
-  margin-left: auto;
-  min-height: 26px;
-  padding: 0 8px;
-  border-radius: var(--r-full);
-  border: 1px solid var(--border);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  color: var(--text-2);
-}
-.fx-spot-done:hover {
-  border-color: var(--border-strong);
-  color: var(--text);
-}
-.fx-spot-done.is-done {
-  color: var(--success);
-  border-color: color-mix(in srgb, var(--success) 40%, transparent);
-  background: var(--success-soft);
-}
-.fx-tiles {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 4px;
-}
-.fx-tile {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  border-radius: var(--r-md);
-  transition: background var(--dur) var(--ease-out);
-}
-.fx-tile:hover {
-  background: var(--surface-3);
-}
-.fx-tile .check {
-  width: 26px;
-}
-.fx-tile-main {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 40px;
-  padding: 2px 6px 2px 0;
-  text-align: left;
-}
-.fx-tile-name {
-  flex: 1;
-  min-width: 0;
-  font-size: var(--fs-sm);
-  line-height: 1.3;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-}
-.fx-tile-flags {
-  display: inline-flex;
-  gap: 2px;
-  color: var(--text-3);
-  flex-shrink: 0;
-}
-.fx-tile-flags .flag-big {
-  color: var(--gold);
-}
-.fx-tile.is-caught .fx-tile-name {
-  color: var(--text-3);
-}
-.fx-tile.is-caught .game-icon {
-  opacity: 0.55;
-}
-
 /* ---------- 天氣 ---------- */
 .fx-weather {
   display: flex;
@@ -1200,49 +1020,6 @@ a.fx-row-spot:hover .fx-spot-ext {
   grid-template-areas: 'act fish status cond bait';
 }
 
-/* ---------- 釣場資訊頁 ---------- */
-.fx-spot-page {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-4);
-}
-.fx-crumbs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  font-size: var(--fs-sm);
-  color: var(--text-3);
-}
-.fx-crumbs [aria-current='page'] {
-  color: var(--text-2);
-}
-.fx-spot-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(240px, 340px);
-  gap: var(--sp-5);
-  align-items: start;
-}
-.fx-spot-hero-text {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-4);
-  min-width: 0;
-}
-.fx-spot-title {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--font-serif);
-  font-size: var(--fs-2xl);
-  line-height: 1.25;
-}
-.fx-spot-title > svg {
-  color: var(--gold);
-}
-.fx-spot-title .badge {
-  font-family: var(--font-sans);
-}
 .fx-spot-progress {
   display: flex;
   flex-wrap: wrap;
@@ -1321,78 +1098,6 @@ a.fx-row-spot:hover .fx-spot-ext {
   font-size: var(--fs-sm);
   color: var(--text-2);
 }
-.fx-spot-baits {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-2);
-  padding-top: var(--sp-3);
-  border-top: 1px solid var(--border);
-}
-.fx-spot-sub {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 10px;
-  font-size: var(--fs-md);
-  font-weight: 700;
-  color: var(--gold-strong);
-}
-.fx-spot-sub .pane-count {
-  font-weight: 400;
-}
-.fx-bait-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-2);
-}
-.fx-bait-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 12px 4px 4px;
-  border-radius: var(--r-full);
-  border: 1px solid var(--border);
-  background: var(--surface-2);
-  font-size: var(--fs-sm);
-}
-.fx-bait-chip .game-icon {
-  border-radius: 50%;
-}
-.fx-sibling-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: var(--sp-2);
-}
-.fx-sibling {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: var(--sp-2) var(--sp-3);
-  border-radius: var(--r-md);
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: inherit;
-  text-decoration: none;
-  transition: border-color var(--dur) var(--ease-out), background var(--dur) var(--ease-out);
-}
-.fx-sibling:hover {
-  border-color: var(--gold-line);
-  background: var(--surface-3);
-}
-.fx-sibling-name {
-  font-weight: 600;
-}
-.fx-sibling-meta {
-  font-size: 12px;
-  color: var(--text-3);
-}
-.fx-spot-back a {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: var(--fs-sm);
-  color: var(--text-2);
-}
 
 /* ---------- 平均休眠、所有釣法、收藏品、說明 ---------- */
 .status-downtime {
@@ -1458,8 +1163,9 @@ a.badge {
 }
 
 /* ---------- 專研釣魚筆記成就 ---------- */
-.fx-ach {
-  margin-bottom: var(--sp-3);
+.fx-ach-title {
+  font-size: var(--fs-md);
+  font-weight: 700;
 }
 .fx-ach-head {
   display: flex;
@@ -1517,14 +1223,378 @@ a.badge {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-/* 前幾階（40、80、160、400）的門檻很接近，只顯示刻度，不顯示數字，避免重疊 */
-.fx-ach-tick:nth-child(-n + 5) .fx-ach-tick-label {
-  display: none;
-}
 .fx-ach-note {
   font-size: 12px;
   line-height: 1.7;
   color: var(--text-3);
+}
+
+/* ---------- 魚類圖鑑（釣魚筆記）：釣場列表＋內容＋詳細資料 ---------- */
+.fx-wiki {
+  display: grid;
+  grid-template-columns: 290px minmax(0, 1fr);
+  gap: var(--sp-3);
+  /* 頂部列 60、子導覽 61、間距 12、底部留白 16 */
+  height: calc(100dvh - var(--header-h) - 61px - var(--sp-3) - var(--sp-4));
+  min-height: 520px;
+}
+.fx-wiki.has-detail {
+  grid-template-columns: 270px minmax(0, 1fr) minmax(360px, 420px);
+}
+.fx-wiki-nav,
+.fx-wiki-main,
+.fx-wiki-detail {
+  min-height: 0;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+.fx-wiki-nav,
+.fx-wiki-main {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.fx-wiki-detail {
+  display: flex;
+  overflow: hidden;
+}
+.fx-wiki-nav-head,
+.fx-wiki-mobilebar {
+  display: none;
+}
+
+/* 釣場列表 */
+.fx-tree-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+}
+.fx-tree-kinds .segmented-item {
+  font-size: var(--fs-sm);
+}
+.fx-tree-search input {
+  height: 36px;
+}
+.fx-tree-tools {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+.fx-tree-tools .btn.is-active {
+  color: var(--gold-strong);
+  background: var(--gold-soft);
+}
+.fx-tree-hint {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-3);
+}
+.fx-tree,
+.fx-tree ul {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.fx-tree ul {
+  margin-left: 11px;
+  padding-left: 6px;
+  border-left: 1px solid var(--border);
+}
+.fx-tree-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 32px;
+  border-radius: var(--r-sm);
+}
+.fx-tree-row:hover {
+  background: var(--surface-3);
+}
+.fx-tree-toggle {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 0 4px;
+  text-align: left;
+  color: var(--text);
+}
+.fx-tree-toggle:disabled {
+  cursor: default;
+}
+.fx-tree-toggle .chevron {
+  flex-shrink: 0;
+  color: var(--text-3);
+  transform: rotate(-90deg);
+  transition: transform var(--dur) var(--ease-out);
+}
+.fx-tree-toggle[aria-expanded='true'] .chevron {
+  transform: none;
+}
+.fx-tree-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fx-tree-row-region .fx-tree-name {
+  font-family: var(--font-serif);
+  font-weight: 700;
+}
+.fx-tree-row-zone .fx-tree-name {
+  font-size: var(--fs-md);
+  color: var(--text-2);
+}
+.fx-tree-spot {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 8px 0 10px;
+  font-size: var(--fs-md);
+  color: var(--text-2);
+  text-decoration: none;
+  border-radius: var(--r-sm);
+}
+.fx-tree-spot:hover {
+  color: var(--text);
+}
+.fx-tree-row-spot.is-selected {
+  background: var(--gold-soft);
+  box-shadow: 0 0 0 1px var(--gold-line) inset;
+}
+.fx-tree-row-spot.is-selected .fx-tree-spot {
+  color: var(--gold-strong);
+  font-weight: 600;
+}
+.fx-tree-count {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding-right: 6px;
+  font-size: 11px;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+.fx-tree-count.is-done {
+  color: var(--success);
+}
+.fx-tree-check {
+  width: 26px;
+  height: 26px;
+}
+.fx-tree-check input:indeterminate + .check-box {
+  background: var(--gold);
+  border-color: var(--gold);
+}
+.fx-tree-check input:indeterminate + .check-box::after {
+  content: '';
+  width: 8px;
+  height: 2px;
+  background: var(--surface);
+}
+.fx-tree-empty {
+  padding: var(--sp-3) var(--sp-2);
+  font-size: var(--fs-sm);
+  color: var(--text-3);
+}
+
+/* 中間欄 */
+.fx-pane-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.fx-pane-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-family: var(--font-serif);
+  font-size: var(--fs-xl);
+  line-height: 1.3;
+}
+.fx-pane-title > svg {
+  color: var(--gold);
+}
+.fx-pane-title .badge {
+  font-family: var(--font-sans);
+}
+.fx-pane-title-zone {
+  color: var(--text-2);
+}
+.fx-spot-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px var(--sp-3);
+  font-size: var(--fs-sm);
+  color: var(--text-3);
+}
+.fx-spot-meta .fx-coord {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.fx-pane-section {
+  padding: var(--sp-4);
+}
+.fx-pane-section + .fx-pane-section {
+  border-top: 1px solid var(--border);
+}
+.fx-pane-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px var(--sp-3);
+  margin-bottom: var(--sp-3);
+}
+.fx-pane-section-title {
+  font-size: var(--fs-md);
+  font-weight: 700;
+  color: var(--gold-strong);
+  letter-spacing: 0.05em;
+}
+.fx-pane-section > .fx-pane-section-title {
+  margin-bottom: var(--sp-3);
+}
+.fx-list-spot {
+  container-type: inline-size;
+}
+.fx-row-wrap.is-selected > .fx-row {
+  border-color: var(--gold-line);
+  box-shadow: 0 0 0 1px var(--gold-line) inset;
+}
+.fx-spot-map {
+  max-width: 520px;
+}
+.fx-log-overview .fx-overview-hint {
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+.fx-ach-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+}
+.fx-log-overview > .fx-ach-note {
+  padding: 0 var(--sp-4) var(--sp-4);
+}
+
+/* 魚餌表 */
+.fx-bait-table-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+}
+.fx-bait-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--fs-sm);
+}
+.fx-bait-table th,
+.fx-bait-table td {
+  padding: 4px 6px;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+}
+.fx-bait-table tr:last-child > * {
+  border-bottom: 0;
+}
+.fx-bait-table thead th {
+  background: var(--surface-2);
+}
+.fx-bait-table-corner,
+.fx-bait-table tbody th {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  text-align: left;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+}
+.fx-bait-table-corner {
+  background: var(--surface-2);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-3);
+}
+.fx-bait-table-bait {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.fx-bait-table-fish {
+  display: inline-grid;
+  padding: 2px;
+  border-radius: var(--r-sm);
+}
+.fx-bait-table-fish:hover {
+  background: var(--surface-3);
+}
+.fx-bait-table td {
+  min-width: 44px;
+}
+.fx-bait-table td.is-on {
+  background: color-mix(in srgb, var(--gold-soft) 60%, transparent);
+}
+.fx-bait-table-yes {
+  color: var(--gold);
+}
+
+/* 右側詳細資料面板 */
+.fx-detail.fx-detail-panel {
+  position: static;
+  flex: 1;
+  width: auto;
+  max-width: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  animation: none;
+}
+
+/* 釣場內容的魚列依欄寬調整（中間欄比整頁窄） */
+@container (max-width: 899px) {
+  .fx-list-spot .fx-row.no-spot {
+    grid-template-columns: auto minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      'act fish status status'
+      'act cond bait bait';
+    row-gap: 6px;
+  }
+}
+@container (max-width: 559px) {
+  .fx-list-spot .fx-row.no-spot {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'fish act'
+      'status status'
+      'bait bait'
+      'cond cond';
+    padding: 10px var(--sp-3);
+    gap: 8px var(--sp-3);
+  }
+  .fx-list-spot .fx-row-actions {
+    flex-direction: row;
+    align-self: start;
+  }
 }
 
 /* ---------- 響應式 ---------- */
@@ -1544,7 +1614,100 @@ a.badge {
   }
 }
 
+@media (max-width: 1279px) {
+  .fx-wiki {
+    grid-template-columns: 260px minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 767px) {
+  .fx-wiki {
+    display: block;
+    height: auto;
+    min-height: 0;
+  }
+  .fx-wiki-main {
+    overflow: visible;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .fx-wiki-nav {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 62;
+    display: none;
+    width: min(86vw, 340px);
+    border-radius: 0 var(--r-lg) var(--r-lg) 0;
+    border-left: 0;
+    box-shadow: var(--shadow-pop);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .fx-wiki-nav.is-open {
+    display: block;
+    animation: fx-drawer-in var(--dur-slow) var(--ease-out);
+  }
+  .fx-wiki-nav-head {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-4);
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .fx-wiki-nav-title {
+    font-family: var(--font-serif);
+    font-weight: 700;
+  }
+  .fx-wiki-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 61;
+    background: rgba(5, 8, 16, 0.55);
+    animation: fade-in var(--dur) var(--ease-out);
+  }
+  .fx-wiki-mobilebar {
+    position: sticky;
+    top: calc(var(--header-h) + 53px);
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    margin: 0 calc(var(--sp-3) * -1) var(--sp-2);
+    padding: 6px var(--sp-3);
+    background: var(--header-bg);
+    backdrop-filter: saturate(140%) blur(12px);
+    -webkit-backdrop-filter: saturate(140%) blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .fx-wiki-mobilebar .btn {
+    border-color: var(--border);
+  }
+  .fx-wiki-mobilebar-spot {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+    color: var(--gold-strong);
+  }
+  .fx-pane-head {
+    position: static;
+    padding: var(--sp-3) 0;
+    background: transparent;
+  }
+  .fx-pane-section,
+  .fx-ach-list {
+    padding: var(--sp-3) 0;
+  }
+  .fx-log-overview > .fx-ach-note {
+    padding: 0;
+  }
   .fx-page {
     padding-bottom: calc(var(--mobile-nav-h) + var(--sp-6) + env(safe-area-inset-bottom));
   }
@@ -1599,40 +1762,14 @@ a.badge {
       'bait bait'
       'cond cond';
   }
-  .fx-spot-hero {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .fx-spot-title {
-    font-size: var(--fs-xl);
-  }
-  .fx-spot-hero .fx-facts {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .fx-card-link {
     margin-left: 0;
   }
   .fx-zone-forecast {
     grid-template-columns: repeat(8, 92px);
   }
-  .fx-progress-total {
-    margin-left: 0;
-    width: 100%;
-  }
   .fx-ach-next {
     margin-left: 0;
-  }
-  .fx-region-toggle {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-  }
-  .fx-region-bar {
-    grid-column: 2 / -1;
-    padding-bottom: var(--sp-2);
-  }
-  .fx-region-body {
-    padding: var(--sp-2) var(--sp-3) var(--sp-3);
-  }
-  .fx-spots {
-    grid-template-columns: minmax(0, 1fr);
   }
   .fx-detail {
     width: 100vw;
@@ -1659,6 +1796,12 @@ a.badge {
     justify-content: flex-start;
   }
 }
+@keyframes fx-drawer-in {
+  from {
+    transform: translateX(-24px);
+    opacity: 0;
+  }
+}
 @keyframes fx-sheet-in {
   from {
     transform: translateY(24px);
@@ -1674,13 +1817,16 @@ a.badge {
     width: 40px;
     height: 40px;
   }
-  .fx-spot-done {
-    min-height: 36px;
-  }
-  .fx-tile .check {
-    width: 40px;
-  }
   .fx-link-fish {
     min-height: 44px;
+  }
+  .fx-tree-row,
+  .fx-tree-toggle,
+  .fx-tree-spot {
+    min-height: 44px;
+  }
+  .fx-tree-check {
+    width: 40px;
+    height: 40px;
   }
 }

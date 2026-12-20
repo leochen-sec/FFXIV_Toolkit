@@ -10,7 +10,7 @@ export function useCraftData() {
   useEffect(() => {
     let alive = true;
     setState({ status: 'loading' });
-    fetch(`${import.meta.env.BASE_URL}data/company-craft.json`)
+    fetch(`${import.meta.env.BASE_URL}data/company-craft.json?v=${__BUILD_ID__}`)
       .then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         return r.json() as Promise<CraftData>;

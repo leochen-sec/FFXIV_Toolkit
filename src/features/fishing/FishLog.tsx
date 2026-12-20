@@ -78,6 +78,16 @@ export function FishLog({ data, index, state, setLog, toggleCaught, setCaughtMan
   const allIds = useMemo(() => [...new Set(regions.flatMap((r) => r.fishIds))], [regions]);
   const caughtCount = allIds.filter((id) => caught.has(id)).length;
 
+  // 各類型的魚種數（分頁上顯示）
+  const kindCounts = useMemo(() => {
+    const sets: Record<LogKind, Set<number>> = { fish: new Set(), spear: new Set(), ocean: new Set() };
+    for (const s of Object.values(data.spots)) {
+      const k: LogKind = s.sp ? 'spear' : data.zones[s.z].o ? 'ocean' : 'fish';
+      for (const id of s.f) sets[k].add(id);
+    }
+    return { fish: sets.fish.size, spear: sets.spear.size, ocean: sets.ocean.size };
+  }, [data]);
+
   // 搜尋：符合魚名、釣場或地區
   const matchSpot = (zg: ZoneGroup, sg: SpotGroup, regionName: string) => {
     if (!q) return sg.fish;
@@ -113,7 +123,12 @@ export function FishLog({ data, index, state, setLog, toggleCaught, setCaughtMan
             </button>
           )}
         </label>
-        <Segmented label="類型" value={kind} onChange={(v) => setLog((c) => ({ ...c, kind: v }))} options={KINDS} />
+        <Segmented
+          label="類型"
+          value={kind}
+          onChange={(v) => setLog((c) => ({ ...c, kind: v }))}
+          options={KINDS.map((k) => ({ ...k, count: kindCounts[k.value] }))}
+        />
         <label className="switch">
           <input type="checkbox" checked={hideCaught} onChange={(e) => setLog((c) => ({ ...c, hideCaught: e.target.checked }))} />
           <span className="switch-track" aria-hidden="true" />
@@ -123,9 +138,11 @@ export function FishLog({ data, index, state, setLog, toggleCaught, setCaughtMan
           <span>
             已釣到 <strong>{caughtCount}</strong> / {allIds.length}
           </span>
-          <ProgressBar ratio={allIds.length ? caughtCount / allIds.length : 0} label="釣魚筆記進度" />
+          <ProgressBar ratio={allIds.length ? caughtCount / allIds.length : 0} label={`${KINDS.find((k) => k.value === kind)?.label}進度`} />
         </div>
       </div>
+
+      <AchievementProgress data={data} caught={caught} />
 
       <div className="fx-regions">
         {regions.map((region) => {
@@ -217,6 +234,58 @@ export function FishLog({ data, index, state, setLog, toggleCaught, setCaughtMan
         )}
       </div>
     </div>
+  );
+}
+
+/** 「專研釣魚筆記」成就進度：釣魚筆記（含出海垂釣）與刺魚筆記合併計算 */
+function AchievementProgress({ data, caught }: { data: FishingData; caught: Set<number> }) {
+  const logFish = useMemo(() => data.fish.filter((f) => f.lg), [data]);
+  const tiers = data.achievements ?? [];
+  if (!tiers.length || !logFish.length) return null;
+  const total = logFish.length;
+  const done = logFish.filter((f) => caught.has(f.id)).length;
+  const next = tiers.find(([, n]) => n > done);
+  const top = tiers[tiers.length - 1];
+  return (
+    <section className="fx-card fx-ach" aria-labelledby="fx-ach-title">
+      <div className="fx-ach-head">
+        <h2 className="fx-card-title" id="fx-ach-title">
+          專研釣魚筆記
+        </h2>
+        <span className="fx-ach-count">
+          已登錄 <strong>{done}</strong> / {total} 種
+        </span>
+        <span className="fx-ach-next">
+          {next ? (
+            <>
+              下一個：{next[0]}（{next[1]} 種，還差 <strong>{next[1] - done}</strong> 種）
+            </>
+          ) : (
+            '已達成所有成就'
+          )}
+        </span>
+      </div>
+      <div
+        className="fx-ach-bar"
+        role="progressbar"
+        aria-label="專研釣魚筆記成就進度"
+        aria-valuemin={0}
+        aria-valuemax={total}
+        aria-valuenow={done}
+      >
+        <div className="fx-ach-fill" style={{ transform: `scaleX(${done / total})` }} />
+        {tiers.map(([name, n]) => (
+          <span key={name} className={`fx-ach-tick ${done >= n ? 'is-done' : ''}`} style={{ left: `${(n / total) * 100}%` }} title={`${name}：${n} 種`}>
+            <span className="fx-ach-tick-label">{n}</span>
+          </span>
+        ))}
+      </div>
+      <p className="fx-ach-note">
+        成就計算釣魚筆記（{logFish.filter((f) => !data.spots[f.s[0]]?.sp).length} 種，含出海垂釣）與刺魚筆記（
+        {logFish.filter((f) => data.spots[f.s[0]]?.sp).length} 種）的登錄數。台服目前最高為{top[0]}（{top[1]} 種），國服較新版本的後續成就需要的種數更多。
+        進度依本頁勾選的「已釣到」計算。
+      </p>
+    </section>
   );
 }
 

@@ -6,6 +6,7 @@ import {
   ACTION_ICON,
   GIG_LABEL,
   HOOK_LABEL,
+  SPEED_LABEL,
   LURE_LABEL,
   TUG_LABEL,
   TUG_MARK,
@@ -60,7 +61,10 @@ export function BaitChain({
   if (fish.gig) {
     return (
       <span className="bait-chain">
-        <span className="badge">刺魚 · {GIG_LABEL[fish.gig]}</span>
+        <span className="badge">
+          刺魚 · {GIG_LABEL[fish.gig]}
+          {fish.spd !== undefined && ` · 速度${SPEED_LABEL[fish.spd]}`}
+        </span>
       </span>
     );
   }

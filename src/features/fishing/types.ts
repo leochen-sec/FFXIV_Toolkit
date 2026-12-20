@@ -9,6 +9,8 @@ export interface FishingData {
   weathers: Record<string, Named>;
   /** 魚、釣餌、傳承錄的名稱與圖示 */
   items: Record<string, Named>;
+  /** 「專研釣魚筆記」成就：[名稱, 需要登錄的魚種數]（釣魚筆記＋刺魚筆記） */
+  achievements?: [string, number][];
 }
 
 export interface SourceInfo {
@@ -62,6 +64,10 @@ export interface Fish {
   tug?: Tug;
   /** 刺魚魚影大小 */
   gig?: 's' | 'n' | 'l' | '?';
+  /** 刺魚速度：0 非常慢 … 5 非常快 */
+  spd?: number;
+  /** 計入釣魚筆記／刺魚筆記（成就計數） */
+  lg?: 1;
   /** 誘餌：a 雄心之餌、m 謙遜之餌 */
   lure?: 'a' | 'm';
   /** 需要的傳承錄（物品 ID） */

@@ -43,6 +43,8 @@ const SHEETS = [
   'GatheringSubCategory',
   'GatheringItemLevelConvertTable',
   'SpearfishingNotebook',
+  'GatheringPointBase',
+  'Achievement',
   'ExVersion',
   'PlaceName',
   'TerritoryType',
@@ -85,7 +87,7 @@ await download(`https://raw.githubusercontent.com/${FISH_REPO}/${FISH_BRANCH}/js
 
 await mkdir(TEAMCRAFT_OUT, { recursive: true });
 await writeSource(TEAMCRAFT_REPO, TEAMCRAFT_BRANCH, TEAMCRAFT_OUT);
-for (const file of ['fishing-sources', 'item-patch', 'patch-names']) {
+for (const file of ['fishing-sources', 'spearfishing-sources', 'item-patch', 'patch-names']) {
   await download(
     `https://raw.githubusercontent.com/${TEAMCRAFT_REPO}/${TEAMCRAFT_BRANCH}/libs/data/src/lib/json/${file}.json`,
     join(TEAMCRAFT_OUT, `${file}.json`),

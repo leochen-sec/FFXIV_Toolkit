@@ -133,6 +133,17 @@ for (const f of data.fish) {
   if (fishById.get(29791)?.ot?.join() !== '2') fail('依拉絲莫龍 ocean time should be day');
 }
 
+// 7) 釣魚筆記：成就門檻遞增、最高一階可以達成；每個釣場都有魚；刺魚都知道魚影大小
+{
+  const tiers = data.achievements ?? [];
+  if (!tiers.length) fail('no fishing log achievements');
+  if (!tiers.every(([, n], i) => i === 0 || n > tiers[i - 1][1])) fail('achievement tiers not ascending');
+  const logCount = data.fish.filter((f) => f.lg).length;
+  if (tiers.length && tiers[tiers.length - 1][1] > logCount) fail(`top achievement ${tiers[tiers.length - 1][1]} > log fish ${logCount}`);
+  for (const [id, s] of Object.entries(data.spots)) if (!s.f.length) fail(`spot ${id} has no fish`);
+  for (const f of data.fish) if (f.gig === '?') fail(`${f.id} spearfish shadow size unknown`);
+}
+
 // 6) 平均休眠時長＝相鄰時段間隔的平均
 {
   const f = fishById.get(7937)!;

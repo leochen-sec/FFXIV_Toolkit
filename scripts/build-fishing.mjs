@@ -31,6 +31,8 @@ const tracker = {};
 
 // ---- Teamcraft：每種魚在各釣場用過的釣餌、竿型、提鉤（玩家回報整理而成，涵蓋普通魚與出海垂釣）----
 const tcSources = JSON.parse(await readFile(join(TEAMCRAFT, 'fishing-sources.json'), 'utf8'));
+// 刺魚：魚影大小、速度、漁師之識
+const tcSpear = JSON.parse(await readFile(join(TEAMCRAFT, 'spearfishing-sources.json'), 'utf8'));
 // 物品的實裝版本（Fish Tracker 沒收錄的魚用這個）
 const itemPatch = JSON.parse(await readFile(join(TEAMCRAFT, 'item-patch.json'), 'utf8'));
 const patchNames = JSON.parse(await readFile(join(TEAMCRAFT, 'patch-names.json'), 'utf8'));
@@ -39,12 +41,13 @@ const patchOf = (id) => Number(patchNames[itemPatch[id]]?.version) || undefined;
 const [
   Item, FishParameter, FishingSpot, FishingNoteInfo, GatheringSubCategory, LevelTable,
   SpearfishingItem, SpearfishingNotebook, PlaceName, TerritoryType, MapSheet, Weather, WeatherRate,
-  CollectablesShopItem, CollectablesShopRefine, CollectablesShopRewardScrip,
+  CollectablesShopItem, CollectablesShopRefine, CollectablesShopRewardScrip, GatheringPointBase, Achievement,
 ] = await Promise.all([
   sheet('Item'), sheet('FishParameter'), sheet('FishingSpot'), sheet('FishingNoteInfo'),
   sheet('GatheringSubCategory'), sheet('GatheringItemLevelConvertTable'), sheet('SpearfishingItem'), sheet('SpearfishingNotebook'),
   sheet('PlaceName'), sheet('TerritoryType'), sheet('Map'), sheet('Weather'), sheet('WeatherRate'),
   sheet('CollectablesShopItem'), sheet('CollectablesShopRefine'), sheet('CollectablesShopRewardScrip'),
+  sheet('GatheringPointBase'), sheet('Achievement'),
 ]);
 
 const itemName = (id) => Item.get(id)?.f('Name') ?? '';
@@ -124,21 +127,33 @@ for (const r of FishingSpot.rows) {
   for (const f of fish) addSpotOfFish(f, id);
 }
 
-// 刺魚釣場：Fish Tracker 以採集點（GatheringPointBase）為 ID，對應到遊戲的刺魚筆記取得名稱與座標
-const notebookByPoint = new Map(SpearfishingNotebook.rows.map((r) => [int(r.f('GatheringPointBase')), r]));
-for (const key of Object.keys(tracker.SPEARFISHING_SPOTS)) {
-  const nb = notebookByPoint.get(int(key));
-  if (!nb) continue;
+// 刺魚釣場：刺魚筆記的每一列對應一個採集點（GatheringPointBase），採集點列出這裡的刺魚
+// 釣場 ID 用採集點 ID（加上 SPEAR_OFFSET），與 Fish Tracker 的刺魚釣場 ID 相同
+const spearSpotsOf = new Map(); // 刺魚 → 出現的刺魚釣場
+for (const nb of SpearfishingNotebook.rows) {
+  const point = int(nb.f('GatheringPointBase'));
+  const sid = SPEAR_OFFSET + point;
+  const base = GatheringPointBase.get(point);
+  if (!point || !base || spots[sid]) continue;
   const tid = int(nb.f('TerritoryType'));
   const name = placeName(nb.f('PlaceName'));
   const z = zone(tid);
   if (!name || !z) continue;
-  const spot = { n: name, z: tid, lv: int(nb.f('GatheringLevel')), sp: 1, f: [] };
+  const fish = [];
+  for (let i = 0; i < 8; i++) {
+    const it = int(SpearfishingItem.get(base.f(`Item[${i}]`))?.f('Item'));
+    if (it > 0 && itemName(it) && !fish.includes(it)) fish.push(it);
+  }
+  const spot = { n: name, z: tid, lv: int(nb.f('GatheringLevel')), sp: 1, f: fish };
   if (z.sf) {
     spot.x = mapCoord(int(nb.f('X')), z.sf);
     spot.y = mapCoord(int(nb.f('Y')), z.sf);
   }
-  spots[SPEAR_OFFSET + int(key)] = spot;
+  spots[sid] = spot;
+  for (const it of fish) {
+    if (!spearSpotsOf.has(it)) spearSpotsOf.set(it, []);
+    spearSpotsOf.get(it).push(sid);
+  }
 }
 
 // ---- 魚 ----
@@ -213,6 +228,22 @@ function chainAt(id, spot, visiting = new Set()) {
     if (sub) return [...sub, e.bait];
   }
   return [entries[0].bait];
+}
+
+/** 刺魚的補充資料（Teamcraft）：魚影大小、速度、漁師之識 */
+const SHADOW = ['s', 'n', 'l']; // SpearfishingShadowSize { SMALL, NORMAL, LARGE }
+function addSpear(rec) {
+  const e = tcSpear[rec.id]?.[0];
+  if (!e) return;
+  if ((!rec.gig || rec.gig === '?') && SHADOW[e.shadowSize]) rec.gig = SHADOW[e.shadowSize];
+  if (Number.isInteger(e.speed)) rec.spd = e.speed; // SpearfishingSpeed { VERY_SLOW … VERY_FAST }
+  if (!rec.pr && e.predators?.length) {
+    const pr = e.predators.filter((p) => itemName(p.id)).map((p) => [p.id, p.amount]);
+    if (pr.length) {
+      rec.pr = pr;
+      for (const [p] of pr) useItem(p);
+    }
+  }
 }
 
 /** Teamcraft 的補充資料：所有釣法、最低獲得力、影片、出海垂釣時段；沒有其他來源時也用來推出竿型、提鉤與釣法 */
@@ -293,10 +324,10 @@ for (const f of Object.values(tracker.FISH)) {
     const sid = isSpear ? SPEAR_OFFSET + f.location : f.location;
     if (spots[sid]) {
       s.push(sid);
-      if (isSpear) spots[sid].f.push(id);
+      if (isSpear && !spots[sid].f.includes(id)) spots[sid].f.push(id);
     }
   }
-  for (const sid of spotsOfFish.get(id) ?? []) if (!s.includes(sid)) s.push(sid);
+  for (const sid of (isSpear ? spearSpotsOf : spotsOfFish).get(id) ?? []) if (!s.includes(sid)) s.push(sid);
   rec.s = s;
   rec.v = f.patch;
   if (f.startHour !== 0 || f.endHour !== 24) rec.t = [f.startHour, f.endHour];
@@ -316,7 +347,8 @@ for (const f of Object.values(tracker.FISH)) {
   rec.k = 1; // 有 Fish Tracker 的條件資料
   for (const b of f.bestCatchPath.flat()) useItem(b); // 一個步驟可能有多種可用的釣餌
   for (const [p] of f.predators) useItem(p);
-  addTeamcraft(rec);
+  if (isSpear) addSpear(rec);
+  else addTeamcraft(rec);
   useItem(id);
   fishList.push(rec);
   seenFish.add(id);
@@ -334,6 +366,32 @@ for (const [id, sids] of spotsOfFish) {
   fishList.push(rec);
   seenFish.add(id);
 }
+
+// 3) 沒有特殊條件的刺魚
+for (const [id, sids] of spearSpotsOf) {
+  if (seenFish.has(id)) continue;
+  const rec = baseFish(id);
+  rec.s = sids;
+  rec.v = patchOf(id) ?? zones[spots[sids[0]].z].ex + 2;
+  rec.gig = '?';
+  addSpear(rec);
+  useItem(id);
+  fishList.push(rec);
+  seenFish.add(id);
+}
+
+// 計入「專研釣魚筆記」成就的魚：釣魚筆記（含出海垂釣）＋刺魚筆記
+const inLog = new Set([
+  ...FishParameter.rows.filter((r) => r.f('IsInLog') === 'True').map((r) => int(r.f('Item'))),
+  ...SpearfishingItem.rows.filter((r) => r.f('IsVisible') === 'True').map((r) => int(r.f('Item'))),
+]);
+for (const rec of fishList) if (inLog.has(rec.id)) rec.lg = 1;
+
+// 成就門檻：計數器 202（釣魚筆記與刺魚筆記登錄數）的累計型成就
+const achievements = Achievement.rows
+  .filter((r) => int(r.f('Type')) === 1 && int(r.f('Key')) === 202 && r.f('Name'))
+  .map((r) => [r.f('Name'), int(r.f('Data[0]'))])
+  .sort((a, b) => a[1] - b[1]);
 
 fishList.sort((a, b) => a.v - b.v || a.id - b.id);
 
@@ -356,6 +414,7 @@ const data = {
   zones,
   weathers,
   items,
+  achievements,
 };
 
 await mkdir(OUT, { recursive: true });
@@ -366,7 +425,8 @@ await writeFile(join(OUT, 'fishing-text.json'), textJson);
 
 const tracked = fishList.filter((f) => f.k).length;
 const withMethod = fishList.filter((f) => f.b || f.gig).length;
+const logCount = fishList.filter((f) => f.lg).length;
 console.log(
-  `fish ${fishList.length}（含條件 ${tracked}、有釣法 ${withMethod}）· spots ${Object.keys(spots).length} · zones ${Object.keys(zones).length}` +
+  `fish ${fishList.length}（含條件 ${tracked}、有釣法 ${withMethod}、計入釣魚筆記 ${logCount}）· spots ${Object.keys(spots).length} · zones ${Object.keys(zones).length}` +
     ` · items ${Object.keys(items).length}\n→ fishing.json ${(json.length / 1024).toFixed(0)} KB · fishing-text.json ${(Buffer.byteLength(textJson) / 1024).toFixed(0)} KB`,
 );

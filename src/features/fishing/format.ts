@@ -60,6 +60,8 @@ export const TUG_MARK = { 1: '!', 2: '!!', 3: '!!!' } as const;
 export const HOOK_LABEL = { p: '精準提鉤', P: '強力提鉤' } as const;
 export const LURE_LABEL = { a: '雄心之餌', m: '謙遜之餌' } as const;
 export const GIG_LABEL = { s: '小型魚影', n: '中型魚影', l: '大型魚影', '?': '魚影未知' } as const;
+/** 刺魚的速度 */
+export const SPEED_LABEL = ['非常慢', '慢', '普通', '快', '很快', '非常快'] as const;
 /** 出海垂釣的時段 */
 export const OCEAN_TIME_LABEL: Record<number, string> = { 1: '日落', 2: '白天', 3: '夜晚' };
 export const oceanTimeText = (ot: number[] | undefined) => (ot?.length ? ot.map((t) => OCEAN_TIME_LABEL[t]).join('、') : '不限時段');

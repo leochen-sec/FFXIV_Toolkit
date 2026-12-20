@@ -7,6 +7,7 @@ import {
   GIG_LABEL,
   HOOK_LABEL,
   LURE_LABEL,
+  SPEED_LABEL,
   TUG_LABEL,
   TUG_MARK,
   formatClock,
@@ -129,6 +130,7 @@ export function FishDetail({ data, index, fish, caught, pinned, toggleCaught, to
                   {fish.lv[1] > 0 && <span className="stars">{'★'.repeat(fish.lv[1])}</span>}
                 </span>
               )}
+              {!fish.lg && <span className="badge" title="這種魚不會登錄在釣魚筆記或刺魚筆記，不計入專研釣魚筆記成就">不計入釣魚筆記</span>}
             </div>
             <FishTags data={data} fish={fish} />
           </div>
@@ -154,7 +156,7 @@ export function FishDetail({ data, index, fish, caught, pinned, toggleCaught, to
           </section>
         )}
 
-        <Section title="釣法" aside={fish.k ? undefined : '依玩家回報整理（Teamcraft）'}>
+        <Section title={fish.gig ? '刺魚' : '釣法'} aside={fish.k ? undefined : '依玩家回報整理（Teamcraft）'}>
           {fish.b || fish.gig ? (
             <>
               <div className="fx-bait-full">
@@ -173,6 +175,7 @@ export function FishDetail({ data, index, fish, caught, pinned, toggleCaught, to
                   </Fact>
                 )}
                 {fish.gig && <Fact label="刺魚">{GIG_LABEL[fish.gig]}</Fact>}
+                {fish.spd !== undefined && <Fact label="游動速度">{SPEED_LABEL[fish.spd]}</Fact>}
                 {fish.lure && (
                   <Fact label="誘餌">
                     <GameIcon icon={fish.lure === 'a' ? ACTION_ICON.ambitious : ACTION_ICON.modest} size={22} />

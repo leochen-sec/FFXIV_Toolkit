@@ -9,25 +9,16 @@ import { FishLog } from './FishLog';
 import { formatClock } from './format';
 import { useNow, useStatusCache } from './hooks';
 import { STORAGE_KEY, emptyState, migrateState, toggleIn, type FishingState } from './state';
+import { buildHash, parseFishingHash, type FishView } from './route';
+import { SpotPage } from './SpotPage';
 import { useFishIndex, useFishingData } from './useFishingData';
 import { WeatherView } from './WeatherView';
 
-export type FishView = 'clock' | 'log' | 'weather';
-
-const VIEWS: { v: FishView; label: string; short: string; icon: typeof Timer }[] = [
+const VIEWS: { v: Exclude<FishView, 'spot'>; label: string; short: string; icon: typeof Timer }[] = [
   { v: 'clock', label: '釣魚時鐘', short: '時鐘', icon: Timer },
   { v: 'log', label: '魚類圖鑑', short: '圖鑑', icon: BookOpen },
   { v: 'weather', label: '天氣預報', short: '天氣', icon: CloudSun },
 ];
-
-/** 網址：#/fishing[/clock|log|weather][/魚的物品 ID] */
-export function parseFishingHash(hash: string): { view: FishView; fish?: number } {
-  const m = /^#\/fishing(?:\/(clock|log|weather))?(?:\/(\d+))?/.exec(hash);
-  const view = (m?.[1] as FishView | undefined) ?? 'clock';
-  const fish = m?.[2] ? Number(m[2]) : undefined;
-  return { view, fish };
-}
-const buildHash = (view: FishView, fish?: number) => `#/fishing/${view}${fish ? `/${fish}` : ''}`;
 
 function useFishingRoute() {
   const [route, setRoute] = useState(() => parseFishingHash(window.location.hash));
@@ -60,32 +51,30 @@ export default function FishingPage() {
   const openedInApp = useRef(false);
   const go = useCallback((view: FishView) => {
     openedInApp.current = false;
-    window.location.hash = buildHash(view);
+    window.location.hash = buildHash({ view });
     window.scrollTo({ top: 0 });
   }, []);
-  const openFish = useCallback(
-    (id: number) => {
-      const wasOpen = parseFishingHash(window.location.hash).fish !== undefined;
-      if (wasOpen) {
-        // 詳細資料內切換到另一條魚：取代目前紀錄，關閉後回到列表
-        history.replaceState(null, '', buildHash(route.view, id));
-        window.dispatchEvent(new HashChangeEvent('hashchange'));
-      } else {
-        openedInApp.current = true;
-        window.location.hash = buildHash(route.view, id);
-      }
-    },
-    [route.view],
-  );
+  // 開啟／關閉詳細資料時保留目前的頁面（含釣場頁的釣場 ID）
+  const openFish = useCallback((id: number) => {
+    const cur = parseFishingHash(window.location.hash);
+    if (cur.fish !== undefined) {
+      // 詳細資料內切換到另一條魚：取代目前紀錄，關閉後回到列表
+      history.replaceState(null, '', buildHash({ ...cur, fish: id }));
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    } else {
+      openedInApp.current = true;
+      window.location.hash = buildHash({ ...cur, fish: id });
+    }
+  }, []);
   const closeFish = useCallback(() => {
     if (openedInApp.current) {
       openedInApp.current = false;
       history.back();
     } else {
-      history.replaceState(null, '', buildHash(route.view));
+      history.replaceState(null, '', buildHash({ ...parseFishingHash(window.location.hash), fish: undefined }));
       window.dispatchEvent(new HashChangeEvent('hashchange'));
     }
-  }, [route.view]);
+  }, []);
 
   // ---- 狀態操作 ----
   const toggleCaught = useCallback((id: number) => setState((s) => ({ ...s, caught: toggleIn(s.caught, id) })), [setState]);
@@ -118,9 +107,11 @@ export default function FishingPage() {
   const detailFish = route.fish !== undefined ? index?.fishById.get(route.fish) : undefined;
   const caughtSet = useMemo(() => new Set(state.caught), [state.caught]);
 
+  const spotName = route.view === 'spot' && route.spot !== undefined ? data?.spots[route.spot]?.n : undefined;
   useEffect(() => {
-    document.title = `${VIEWS.find((v) => v.v === route.view)?.label} · FF14 工具箱`;
-  }, [route.view]);
+    const label = route.view === 'spot' ? `${spotName ?? '釣場'} · 釣場資訊` : VIEWS.find((v) => v.v === route.view)?.label;
+    document.title = `${label} · FF14 工具箱`;
+  }, [route.view, spotName]);
 
   if (load.status === 'loading') {
     return (
@@ -151,7 +142,7 @@ export default function FishingPage() {
               {VIEWS.map((t) => (
                 <a
                   key={t.v}
-                  href={buildHash(t.v)}
+                  href={buildHash({ view: t.v })}
                   className="segmented-item"
                   aria-current={route.view === t.v ? 'page' : undefined}
                   onClick={(e) => {
@@ -185,6 +176,19 @@ export default function FishingPage() {
             <FishLog data={data} index={index} state={state} setLog={setLog} toggleCaught={toggleCaught} setCaughtMany={setCaughtMany} openFish={openFish} />
           )}
           {route.view === 'weather' && <WeatherView data={data} index={index} state={state} toggleZone={toggleZone} />}
+          {route.view === 'spot' && route.spot !== undefined && (
+            <SpotPage
+              data={data}
+              index={index}
+              spotId={route.spot}
+              state={state}
+              toggleCaught={toggleCaught}
+              setCaughtMany={setCaughtMany}
+              togglePinned={togglePinned}
+              statusOf={statusOf}
+              openFish={openFish}
+            />
+          )}
 
           <p className="fx-credit">
             釣魚條件資料：

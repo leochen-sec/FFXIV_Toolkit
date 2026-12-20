@@ -1,5 +1,5 @@
 import { Check, ExternalLink, MapPin, Pin, PinOff, X } from 'lucide-react';
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useRef, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { CopyName, GameIcon } from '../../components/ui';
 import {
@@ -17,6 +17,7 @@ import {
 } from './format';
 import { useNow } from './hooks';
 import { BaitChain, FishIcon, FishTags, StatusText, TugBadge, WeatherIcons } from './parts';
+import { SpotMap } from './SpotMap';
 import type { Fish, FishingData, Spot, Zone } from './types';
 import { useFishText, type FishIndex } from './useFishingData';
 import { availability, findWindows, isConditional, type FishStatus } from './windows';
@@ -355,19 +356,8 @@ function PredatorStatus({ fish, statusOf, now }: { fish: Fish | undefined; statu
   );
 }
 
-/** 釣場資訊與地圖（地圖圖片來自 XIVAPI，點一下放大） */
+/** 釣場名稱、地區、座標與地圖 */
 function SpotInfo({ spot, zone }: { spot: Spot; zone: Zone }) {
-  const [zoom, setZoom] = useState(false);
-  const [failed, setFailed] = useState(false);
-  useEffect(() => {
-    setZoom(false);
-    setFailed(false);
-  }, [spot]);
-  const hasCoord = spot.x !== undefined && spot.y !== undefined && zone.sf;
-  const pos = hasCoord
-    ? { left: `${((spot.x! - 1) * (zone.sf! / 100) * 100) / 41}%`, top: `${((spot.y! - 1) * (zone.sf! / 100) * 100) / 41}%` }
-    : undefined;
-  const [mapId, mapIndex] = zone.m?.split('/') ?? [];
   return (
     <div className="fx-spot">
       <div className="fx-spot-text">
@@ -380,32 +370,12 @@ function SpotInfo({ spot, zone }: { spot: Spot; zone: Zone }) {
           <div className="muted">
             {zone.r !== zone.n ? `${zone.r} · ` : ''}
             {zone.n}
-            {hasCoord && ` · X ${spot.x!.toFixed(1)}  Y ${spot.y!.toFixed(1)}`}
+            {spot.x !== undefined && spot.y !== undefined && ` · X ${spot.x.toFixed(1)}  Y ${spot.y.toFixed(1)}`}
             {spot.lv > 0 && ` · 釣場等級 ${spot.lv}`}
           </div>
         </div>
       </div>
-      {mapId && mapIndex && !failed && pos && (
-        <button
-          type="button"
-          className={`fx-map ${zoom ? 'is-zoom' : ''}`}
-          onClick={() => setZoom((z) => !z)}
-          aria-label={zoom ? '縮小地圖' : '放大地圖'}
-          aria-pressed={zoom}
-        >
-          <span className="fx-map-inner" style={zoom ? { transformOrigin: `${pos.left} ${pos.top}` } : undefined}>
-            <img
-              src={`https://v2.xivapi.com/api/asset/map/${mapId}/${mapIndex}`}
-              alt={`${zone.n}地圖`}
-              loading="lazy"
-              decoding="async"
-              onError={() => setFailed(true)}
-            />
-            <span className="fx-map-marker" style={pos} aria-hidden="true" />
-          </span>
-          <span className="fx-map-hint">{zoom ? '點一下縮小' : '點一下放大'}</span>
-        </button>
-      )}
+      <SpotMap spot={spot} zone={zone} />
     </div>
   );
 }

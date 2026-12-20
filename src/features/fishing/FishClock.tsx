@@ -1,9 +1,10 @@
-import { Check, Pin, PinOff, Search, X } from 'lucide-react';
+import { Check, ExternalLink, Pin, PinOff, Search, X } from 'lucide-react';
 import { useDeferredValue, useMemo, useState } from 'react';
 import { Segmented } from '../../components/ui';
 import { EXPANSIONS, expansionOf, formatPatch } from './format';
 import { useNow } from './hooks';
 import { BaitChain, Conditions, FishIcon, FishTags, StatusText } from './parts';
+import { spotHash } from './route';
 import type { ClockScope, FishingState } from './state';
 import type { Fish, FishingData } from './types';
 import type { FishIndex } from './useFishingData';
@@ -193,7 +194,8 @@ export function FishClock({ data, index, state, setClock, toggleCaught, togglePi
   );
 }
 
-function FishRow({
+/** 一條魚的列：狀態、條件、釣場、釣法。showSpot 為 false 時不顯示釣場欄（釣場頁使用） */
+export function FishRow({
   data,
   index,
   fish,
@@ -204,6 +206,7 @@ function FishRow({
   toggleCaught,
   togglePinned,
   openFish,
+  showSpot = true,
 }: {
   data: FishingData;
   index: FishIndex;
@@ -215,12 +218,15 @@ function FishRow({
   toggleCaught: (id: number) => void;
   togglePinned: (id: number) => void;
   openFish: (id: number) => void;
+  showSpot?: boolean;
 }) {
   const name = data.items[fish.id]?.n ?? `#${fish.id}`;
   const spot = index.spotOf(fish);
   const zone = index.zoneOf(fish);
+  // 出海垂釣的魚依航線與時段出現，不適用時間／天氣倒數
+  const ocean = index.isOcean(fish);
   return (
-    <article className={`fx-row ${st.open ? 'is-open' : ''} ${caught ? 'is-caught' : ''}`} aria-label={name}>
+    <article className={`fx-row ${showSpot ? '' : 'no-spot'} ${st.open ? 'is-open' : ''} ${caught ? 'is-caught' : ''}`} aria-label={name}>
       <div className="fx-row-actions">
         <label className="check" title={caught ? '取消已釣到' : '標記為已釣到'}>
           <input type="checkbox" checked={caught} onChange={() => toggleCaught(fish.id)} aria-label={`${name}：已釣到`} />
@@ -253,25 +259,35 @@ function FishRow({
       </button>
 
       <div className="fx-row-status">
-        <StatusText st={st} now={now} fish={fish} />
+        {ocean ? <span className="status status-always">出海垂釣時出現</span> : <StatusText st={st} now={now} fish={fish} />}
       </div>
 
-      <div className="fx-row-cond">
-        <Conditions data={data} fish={fish} />
-      </div>
+      <div className="fx-row-cond">{ocean ? <span className="muted">依航線與時段</span> : <Conditions data={data} fish={fish} />}</div>
 
-      <div className="fx-row-spot">
-        <span className="fx-spot-name">{spot.n}</span>
-        <span className="fx-zone-name">
-          {zone.n}
-          {spot.x !== undefined && (
-            <span className="fx-coord">
-              {' '}
-              ({spot.x.toFixed(1)}, {spot.y?.toFixed(1)})
-            </span>
-          )}
-        </span>
-      </div>
+      {showSpot && (
+        <a
+          className="fx-row-spot"
+          href={spotHash(fish.s[0])}
+          target="_blank"
+          rel="noopener"
+          title="在新分頁開啟釣場資訊"
+          aria-label={`${spot.n}，${zone.n}（在新分頁開啟釣場資訊）`}
+        >
+          <span className="fx-spot-name">
+            {spot.n}
+            <ExternalLink size={12} className="fx-spot-ext" aria-hidden="true" />
+          </span>
+          <span className="fx-zone-name">
+            {zone.n}
+            {spot.x !== undefined && (
+              <span className="fx-coord">
+                {' '}
+                ({spot.x.toFixed(1)}, {spot.y?.toFixed(1)})
+              </span>
+            )}
+          </span>
+        </a>
+      )}
 
       <div className="fx-row-bait">
         <BaitChain data={data} fish={fish} fishById={index.fishById} size={26} />

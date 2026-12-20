@@ -1163,8 +1163,245 @@ tbody .fx-forecast-zone > * {
   margin-top: var(--sp-4);
 }
 
+/* ---------- 列表的釣場連結（新分頁開啟釣場資訊） ---------- */
+a.fx-row-spot {
+  color: inherit;
+  text-decoration: none;
+  padding: 4px 6px;
+  margin: -4px -6px;
+  border-radius: var(--r-md);
+  transition: background var(--dur) var(--ease-out);
+}
+a.fx-row-spot .fx-spot-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: color var(--dur) var(--ease-out);
+}
+.fx-spot-ext {
+  flex-shrink: 0;
+  color: var(--text-3);
+}
+a.fx-row-spot:hover {
+  background: var(--surface-3);
+}
+a.fx-row-spot:hover .fx-spot-name {
+  color: var(--gold-strong);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+a.fx-row-spot:hover .fx-spot-ext {
+  color: var(--gold-strong);
+}
+
+/* 釣場頁的魚列：沒有釣場欄 */
+.fx-row.no-spot {
+  grid-template-columns: auto minmax(200px, 1.25fr) minmax(170px, 0.9fr) minmax(150px, 0.85fr) minmax(220px, 1.4fr);
+  grid-template-areas: 'act fish status cond bait';
+}
+
+/* ---------- 釣場資訊頁 ---------- */
+.fx-spot-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+.fx-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: var(--fs-sm);
+  color: var(--text-3);
+}
+.fx-crumbs [aria-current='page'] {
+  color: var(--text-2);
+}
+.fx-spot-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 340px);
+  gap: var(--sp-5);
+  align-items: start;
+}
+.fx-spot-hero-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  min-width: 0;
+}
+.fx-spot-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-serif);
+  font-size: var(--fs-2xl);
+  line-height: 1.25;
+}
+.fx-spot-title > svg {
+  color: var(--gold);
+}
+.fx-spot-title .badge {
+  font-family: var(--font-sans);
+}
+.fx-spot-progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+.fx-spot-progress strong {
+  color: var(--gold-strong);
+}
+.fx-spot-progress .progress {
+  flex: 1 1 160px;
+}
+.fx-spot-progress .btn-ghost {
+  border-color: var(--border);
+}
+.fx-card-link {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+  text-decoration: none;
+}
+.fx-card-link:hover {
+  color: var(--gold-strong);
+}
+.fx-zone-forecast {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(96px, 1fr));
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+.fx-zone-forecast li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: var(--sp-2) 6px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.fx-zone-forecast li.is-now {
+  border-color: var(--gold-line);
+  background: var(--gold-soft);
+}
+.fx-zone-forecast li.is-prev {
+  opacity: 0.65;
+}
+.fx-zf-time {
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.is-now .fx-zf-time,
+.fx-zf-left {
+  color: var(--gold-strong);
+}
+.fx-zf-et,
+.fx-zf-left {
+  font-size: 11px;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+.fx-zf-left {
+  color: var(--gold-strong);
+}
+.fx-zf-name {
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+.fx-spot-baits {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--border);
+}
+.fx-spot-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  font-size: var(--fs-md);
+  font-weight: 700;
+  color: var(--gold-strong);
+}
+.fx-spot-sub .pane-count {
+  font-weight: 400;
+}
+.fx-bait-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+.fx-bait-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 4px 4px;
+  border-radius: var(--r-full);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  font-size: var(--fs-sm);
+}
+.fx-bait-chip .game-icon {
+  border-radius: 50%;
+}
+.fx-sibling-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--sp-2);
+}
+.fx-sibling {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-md);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color var(--dur) var(--ease-out), background var(--dur) var(--ease-out);
+}
+.fx-sibling:hover {
+  border-color: var(--gold-line);
+  background: var(--surface-3);
+}
+.fx-sibling-name {
+  font-weight: 600;
+}
+.fx-sibling-meta {
+  font-size: 12px;
+  color: var(--text-3);
+}
+.fx-spot-back a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+
 /* ---------- 響應式 ---------- */
 @media (max-width: 1279px) {
+  .fx-row.no-spot {
+    grid-template-columns: auto minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      'act fish status status'
+      'act cond bait bait';
+  }
   .fx-row {
     grid-template-columns: auto minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas:
@@ -1219,6 +1456,30 @@ tbody .fx-forecast-zone > * {
   }
   .fx-row-spot {
     text-align: right;
+    align-items: flex-end;
+  }
+  .fx-row.no-spot {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'fish act'
+      'status status'
+      'bait bait'
+      'cond cond';
+  }
+  .fx-spot-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fx-spot-title {
+    font-size: var(--fs-xl);
+  }
+  .fx-spot-hero .fx-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .fx-card-link {
+    margin-left: 0;
+  }
+  .fx-zone-forecast {
+    grid-template-columns: repeat(8, 92px);
   }
   .fx-progress-total {
     margin-left: 0;

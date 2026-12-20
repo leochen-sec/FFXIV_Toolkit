@@ -723,56 +723,6 @@
   gap: 6px;
   font-size: var(--fs-base);
 }
-.fx-map {
-  position: relative;
-  display: block;
-  width: 100%;
-  aspect-ratio: 1;
-  overflow: hidden;
-  border-radius: var(--r-md);
-  border: 1px solid var(--border);
-  background: var(--surface-sunken);
-  cursor: zoom-in;
-}
-.fx-map.is-zoom {
-  cursor: zoom-out;
-}
-.fx-map-inner {
-  position: absolute;
-  inset: 0;
-  transition: transform var(--dur-slow) var(--ease-out);
-}
-.fx-map.is-zoom .fx-map-inner {
-  transform: scale(2.6);
-}
-.fx-map img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.fx-map-marker {
-  position: absolute;
-  width: 14px;
-  height: 14px;
-  margin: -7px 0 0 -7px;
-  border-radius: 50%;
-  background: var(--gold-strong);
-  border: 2px solid #1b1406;
-  box-shadow: 0 0 0 4px rgba(240, 208, 138, 0.35), 0 0 12px rgba(240, 208, 138, 0.8);
-}
-.fx-map.is-zoom .fx-map-marker {
-  transform: scale(0.45);
-}
-.fx-map-hint {
-  position: absolute;
-  right: 8px;
-  bottom: 8px;
-  padding: 2px 8px;
-  border-radius: var(--r-full);
-  background: rgba(5, 8, 16, 0.65);
-  color: #e8ebf4;
-  font-size: 11px;
-}
 
 /* 時間表 */
 .fx-table {
@@ -1477,9 +1427,6 @@ a.badge {
   border-color: var(--gold-line);
   box-shadow: 0 0 0 1px var(--gold-line) inset;
 }
-.fx-spot-map {
-  max-width: 520px;
-}
 .fx-log-overview .fx-overview-hint {
   font-size: var(--fs-sm);
   color: var(--text-2);
@@ -1595,6 +1542,228 @@ a.badge {
     flex-direction: row;
     align-self: start;
   }
+}
+
+/* ---------- 釣場地圖（比照魚糕） ---------- */
+.fx-mapv {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 760px;
+}
+.fx-mapv-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px var(--sp-3);
+  font-size: var(--fs-sm);
+}
+.fx-mapv-caption-name {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  font-weight: 600;
+}
+.fx-mapv-caption-name .muted {
+  font-weight: 400;
+}
+.fx-mapv-caption-coord {
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+.fx-mapv-frame {
+  position: relative;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  background: #2a2417;
+}
+.fx-mapv-viewport {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.fx-mapv-viewport.is-interactive {
+  cursor: grab;
+  touch-action: none;
+}
+.fx-mapv-viewport.is-interactive:active {
+  cursor: grabbing;
+}
+.fx-mapv-viewport:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.fx-mapv-stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+.fx-mapv-stage img {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.fx-mapv-svg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+/* 釣場範圍：藍色半透明圓圈 */
+.fx-mapv-area {
+  fill: rgba(120, 200, 235, 0.38);
+  stroke: rgba(70, 175, 220, 0.95);
+  stroke-width: 1.5;
+}
+.fx-mapv-line {
+  stroke: #ffffff;
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.8));
+}
+/* 地圖上的文字：白字黑框，任何底色都看得清楚 */
+.fx-mapv-label {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.2;
+  font-weight: 700;
+  color: #ffffff;
+  white-space: nowrap;
+  pointer-events: none;
+  text-shadow:
+    -1px -1px 0 #1a1410,
+    1px -1px 0 #1a1410,
+    -1px 1px 0 #1a1410,
+    1px 1px 0 #1a1410,
+    0 0 4px rgba(0, 0, 0, 0.8);
+}
+.fx-mapv-label-spot {
+  font-size: 16px;
+}
+.fx-mapv-label-aeth {
+  font-size: 14px;
+}
+.fx-mapv-dist {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.fx-mapv-aeth {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.6));
+}
+.fx-mapv-status {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: var(--fs-sm);
+  color: #e8dcc0;
+  pointer-events: none;
+}
+.fx-mapv-tools {
+  position: absolute;
+  top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.fx-mapv-tools-left {
+  left: 8px;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.fx-mapv-tools-right {
+  right: 8px;
+}
+.fx-mapv-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: var(--r-sm);
+  background: rgba(12, 16, 28, 0.78);
+  color: #e8ebf4;
+  font-size: 12px;
+  font-weight: 600;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  transition: background var(--dur) var(--ease-out), color var(--dur) var(--ease-out);
+}
+.fx-mapv-btn:hover {
+  background: rgba(12, 16, 28, 0.92);
+}
+.fx-mapv-btn.is-on {
+  color: #1b1406;
+  background: #f0d08a;
+}
+.fx-mapv-icon {
+  width: 30px;
+  padding: 0;
+  justify-content: center;
+}
+.fx-mapv-slider {
+  width: 120px;
+  accent-color: #f0d08a;
+}
+.fx-mapv-pop {
+  max-width: 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: var(--r-sm);
+  background: rgba(12, 16, 28, 0.88);
+  color: #e8ebf4;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.fx-mapv-pop strong {
+  color: #f0d08a;
+}
+.fx-mapv-hint {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  padding: 2px 8px;
+  border-radius: var(--r-full);
+  background: rgba(12, 16, 28, 0.7);
+  color: #e8ebf4;
+  font-size: 11px;
+  pointer-events: none;
+}
+/* 全螢幕：蓋滿畫面，地圖以正方形置中 */
+.fx-mapv.is-full {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  max-width: none;
+  justify-content: center;
+  align-items: center;
+  padding: var(--sp-3);
+  background: rgba(5, 8, 16, 0.94);
+}
+.fx-mapv.is-full .fx-mapv-caption {
+  width: min(100%, calc(100dvh - 80px));
+  color: #e8ebf4;
+}
+.fx-mapv.is-full .fx-mapv-frame {
+  width: min(100%, calc(100dvh - 80px));
+}
+html.fx-scroll-lock {
+  overflow: hidden;
 }
 
 /* ---------- 響應式 ---------- */

@@ -132,9 +132,7 @@ export function SpotView({ data, index, spotId, state, toggleCaught, setCaughtMa
           <h3 className="fx-pane-section-title" id="fx-spot-map">
             地圖
           </h3>
-          <div className="fx-spot-map">
-            <SpotMap spot={spot} zone={zone} />
-          </div>
+          <SpotMap spot={spot} zone={zone} />
         </section>
       )}
     </div>

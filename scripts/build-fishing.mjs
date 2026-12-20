@@ -49,6 +49,17 @@ const [
   sheet('CollectablesShopItem'), sheet('CollectablesShopRefine'), sheet('CollectablesShopRewardScrip'),
   sheet('GatheringPointBase'), sheet('Achievement'),
 ]);
+const [MapMarker, Aetheryte] = await Promise.all([sheet('MapMarker'), sheet('Aetheryte')]);
+
+// 地圖標記依 MapMarkerRange 分組（列的 key 是「範圍.序號」）
+const markersByRange = new Map();
+for (const r of MapMarker.rows) {
+  const range = r.key.split('.')[0];
+  if (!markersByRange.has(range)) markersByRange.set(range, []);
+  markersByRange.get(range).push(r);
+}
+/** 地區的以太之光：{ name, px, py }（地圖材質座標，與釣場的 X/Z 相同） */
+const aetherytesOf = new Map();
 
 const itemName = (id) => Item.get(id)?.f('Name') ?? '';
 const placeName = (id) => (int(id) > 0 ? PlaceName.get(id)?.f('Name') ?? '' : '');
@@ -73,6 +84,18 @@ function zone(tid) {
   if (map && map.f('Id')) {
     z.m = map.f('Id');
     z.sf = int(map.f('SizeFactor')) || 100;
+    // 地圖上的以太之光（地圖標記 Data{Type} 3 = 以太之光；不含都市內的以太之晶）
+    const list = [];
+    for (const m of markersByRange.get(map.f('MapMarkerRange')) ?? []) {
+      if (int(m.f('Data{Type}')) !== 3) continue;
+      const ae = Aetheryte.get(m.f('Data{Key}'));
+      const name = ae?.f('IsAetheryte') === 'True' ? placeName(ae.f('PlaceName')) : '';
+      if (name && !list.some((a) => a.name === name)) list.push({ name, px: int(m.f('X')), py: int(m.f('Y')) });
+    }
+    if (list.length && !ocean) {
+      aetherytesOf.set(tid, list);
+      z.ae = list.map((a) => [a.name, round2(mapCoord2(a.px, z.sf)), round2(mapCoord2(a.py, z.sf))]);
+    }
   }
   // 天氣機率：[天氣 ID, 累計機率上限]（出海垂釣的天氣由航線決定，不列入）
   const rate = WeatherRate.get(t.f('WeatherRate'));
@@ -94,7 +117,33 @@ function zone(tid) {
 
 /** 釣場座標（遊戲地圖上的 X / Y） */
 function mapCoord(raw, sizeFactor) {
-  return round1((41 / (sizeFactor / 100)) * (raw / 2048) + 1);
+  return round1(mapCoord2(raw, sizeFactor));
+}
+function mapCoord2(raw, sizeFactor) {
+  return (41 / (sizeFactor / 100)) * (raw / 2048) + 1;
+}
+const round2 = (n) => Math.round(n * 100) / 100;
+
+/**
+ * 地圖顯示用：釣場範圍（遊戲資料的 Radius）與最近的以太之光 [地區 ae 的索引, 平面直線距離（公尺）]。
+ * 材質座標每 1 單位＝世界座標 1/縮放，所以距離＝材質座標距離 ÷ 縮放
+ */
+function addMapInfo(spot, tid, px, py, radius) {
+  const z = zones[tid];
+  if (!z?.sf || z.o) return;
+  if (radius > 0) spot.r = radius;
+  const list = aetherytesOf.get(tid);
+  if (!list) return;
+  let best = -1;
+  let dist = Infinity;
+  list.forEach((a, i) => {
+    const d = Math.hypot(a.px - px, a.py - py) / (z.sf / 100);
+    if (d < dist) {
+      dist = d;
+      best = i;
+    }
+  });
+  if (best >= 0) spot.a = [best, Math.round(dist)];
 }
 
 // ---- 釣場 ----
@@ -125,6 +174,7 @@ for (const r of FishingSpot.rows) {
   if (z.sf && !z.o) {
     spot.x = mapCoord(int(r.f('X')), z.sf);
     spot.y = mapCoord(int(r.f('Z')), z.sf);
+    addMapInfo(spot, tid, int(r.f('X')), int(r.f('Z')), int(r.f('Radius')));
   }
   spots[id] = spot;
   for (const f of fish) addSpotOfFish(f, id);
@@ -151,6 +201,7 @@ for (const nb of SpearfishingNotebook.rows) {
   if (z.sf) {
     spot.x = mapCoord(int(nb.f('X')), z.sf);
     spot.y = mapCoord(int(nb.f('Y')), z.sf);
+    addMapInfo(spot, tid, int(nb.f('X')), int(nb.f('Y')), int(nb.f('Radius')));
   }
   spots[sid] = spot;
   for (const it of fish) {

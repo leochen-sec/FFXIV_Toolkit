@@ -49,6 +49,8 @@ const SHEETS = [
   'PlaceName',
   'TerritoryType',
   'Map',
+  'MapMarker',
+  'Aetheryte',
   'Weather',
   'WeatherRate',
   'CollectablesShopItem',

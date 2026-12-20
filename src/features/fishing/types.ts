@@ -113,6 +113,10 @@ export interface Spot {
   sp?: 1;
   /** 遊戲筆記中的排列順序 */
   o?: number;
+  /** 釣場範圍（遊戲資料的 Radius） */
+  r?: number;
+  /** 最近的以太之光：[地區 ae 的索引, 平面直線距離（公尺）] */
+  a?: [number, number];
 }
 
 export interface Zone {
@@ -131,4 +135,6 @@ export interface Zone {
   sf?: number;
   /** 天氣機率 [天氣 ID, 累計上限]，依序比對 */
   w?: [number, number][];
+  /** 地圖上的以太之光：[名稱, X, Y]（地圖座標） */
+  ae?: [string, number, number][];
 }

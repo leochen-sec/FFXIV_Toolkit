@@ -1766,6 +1766,770 @@ html.fx-scroll-lock {
   overflow: hidden;
 }
 
+/* ---------- 出海垂釣 ---------- */
+.fx-ocean {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.fx-ocean .fx-card-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.fx-target-chips .fx-chip {
+  padding-left: 4px;
+}
+.fx-voyage-scroll {
+  overflow-x: auto;
+}
+.fx-voyages {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--fs-sm);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+.fx-voyages th {
+  padding: 10px 12px;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-3);
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+}
+.fx-voyages td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+.fx-voyages tbody tr:last-child td {
+  border-bottom: 0;
+}
+.fx-voyages tbody tr:hover td {
+  background: var(--surface-2);
+}
+.fx-voyages tr.is-boarding td {
+  background: var(--success-soft);
+}
+.fx-voyage-time {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.fx-voyage-time strong {
+  font-size: var(--fs-base);
+  margin-right: 6px;
+}
+.fx-voyage-day {
+  display: block;
+  font-size: 12px;
+  color: var(--gold-strong);
+  font-weight: 600;
+}
+.fx-voyage-status {
+  display: block;
+  font-size: 12px;
+  color: var(--text-3);
+}
+.is-boarding .fx-voyage-status {
+  color: var(--success);
+  font-weight: 600;
+}
+.fx-pier {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: var(--r-sm);
+  font-size: 11px;
+  font-weight: 600;
+  vertical-align: 2px;
+}
+.fx-pier-indigo {
+  color: var(--crystal);
+  background: var(--crystal-soft);
+}
+.fx-pier-ruby {
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+.fx-targets {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.fx-target {
+  display: inline-flex;
+  border-radius: 7px;
+}
+.fx-target-blue {
+  box-shadow: 0 0 0 2px #4f8df0;
+}
+.fx-target-ach {
+  box-shadow: 0 0 0 2px var(--gold);
+}
+.fx-route-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.fx-route-link:hover {
+  color: var(--gold-strong);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.fx-stops {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+}
+.fx-stop {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+}
+.fx-stops-arrow {
+  color: var(--text-3);
+}
+.fx-vt {
+  display: inline-grid;
+  place-items: center;
+}
+.fx-vt-1 {
+  color: #f2c14e;
+}
+.fx-vt-2 {
+  color: #f08a5d;
+}
+.fx-vt-3 {
+  color: #8fa8ff;
+}
+:root[data-theme='light'] .fx-vt-1 {
+  color: #b07a00;
+}
+:root[data-theme='light'] .fx-vt-2 {
+  color: #c2551f;
+}
+:root[data-theme='light'] .fx-vt-3 {
+  color: #3d55c4;
+}
+.fx-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+  text-decoration: none;
+}
+.fx-back:hover {
+  color: var(--gold-strong);
+}
+.fx-route-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.fx-route-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  font-family: var(--font-serif);
+  font-size: var(--fs-2xl);
+}
+.fx-route-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-sans);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  color: var(--text-2);
+}
+.fx-route-next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+.fx-route-targets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--sp-3);
+}
+.fx-route-target {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.fx-route-target p {
+  font-size: 12px;
+  line-height: 1.6;
+}
+.fx-link-inline {
+  min-height: 0;
+  padding: 0;
+  font-weight: 700;
+}
+.fx-route-stop {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.fx-route-stop-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+}
+.fx-route-stop-title .muted {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+}
+.fx-route-stop-no {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--gold-soft);
+  color: var(--gold-strong);
+  font-size: var(--fs-sm);
+}
+.fx-stop-table h4 {
+  margin-bottom: 4px;
+  font-size: var(--fs-sm);
+  color: var(--gold-strong);
+}
+.fx-ocean-fish {
+  min-width: 600px;
+}
+.fx-ocean-fish td {
+  vertical-align: middle;
+}
+.fx-ocean-fish td:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+}
+.fx-ocean-fish tr.is-unavailable td {
+  opacity: 0.5;
+}
+.fx-ocean-baits {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.fx-mobile-nav {
+  grid-template-columns: repeat(4, 1fr) !important;
+}
+
+/* ---------- 釣魚時鐘（比照魚糕） ---------- */
+.fx-clock-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+  margin-bottom: var(--sp-3);
+}
+.fx-modes {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  overflow: hidden;
+  background: var(--surface);
+}
+.fx-mode {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 34px;
+  color: var(--text-2);
+  transition: background var(--dur) var(--ease-out), color var(--dur) var(--ease-out);
+}
+.fx-mode + .fx-mode {
+  border-left: 1px solid var(--border);
+}
+.fx-mode:hover {
+  color: var(--text);
+  background: var(--surface-3);
+}
+.fx-mode[aria-pressed='true'] {
+  color: var(--on-gold);
+  background: var(--gold);
+}
+.fx-filter-btn {
+  margin-left: auto;
+}
+.fx-filter-count {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--r-full);
+  background: var(--on-gold);
+  color: var(--gold-strong);
+  font-size: 11px;
+  line-height: 18px;
+}
+
+/* 列表 */
+.fx-ctable-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.fx-ctable {
+  width: 100%;
+  min-width: 980px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--fs-sm);
+}
+.fx-ctable th {
+  padding: 10px 12px;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-3);
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.fx-ctable td {
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+  background: var(--surface);
+}
+.fx-ctable tbody tr:last-child td {
+  border-bottom: 0;
+}
+.fx-ctable tr.is-open td {
+  background: color-mix(in srgb, var(--success) 9%, var(--surface));
+}
+.fx-ctable tbody tr:hover td {
+  background: var(--surface-2);
+}
+.fx-ctable tr.is-open:hover td {
+  background: color-mix(in srgb, var(--success) 14%, var(--surface));
+}
+.fx-ctable-sticky {
+  position: sticky;
+  z-index: 1;
+}
+.fx-ctable-act {
+  left: 0;
+  width: 76px;
+  min-width: 76px;
+  padding-right: 0 !important;
+}
+.fx-ctable-name {
+  left: 76px;
+  min-width: 200px;
+  border-right: 1px solid var(--border);
+}
+.fx-ctable-cd {
+  min-width: 170px;
+}
+.fx-ctable-dt {
+  white-space: nowrap;
+}
+.fx-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.fx-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--r-sm);
+  color: var(--text-3);
+}
+.fx-icon-btn:hover {
+  color: var(--text);
+  background: var(--surface-3);
+}
+.fx-icon-btn.is-on {
+  color: var(--gold-strong);
+}
+.fx-caught {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  cursor: pointer;
+}
+.fx-caught input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.fx-caught-circle {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-strong);
+  color: var(--surface);
+  transition: background var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out);
+}
+.fx-caught input:checked + .fx-caught-circle {
+  background: var(--success);
+  border-color: var(--success);
+}
+.fx-caught input:focus-visible + .fx-caught-circle {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.fx-cname {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  text-align: left;
+}
+.fx-cname:hover .fx-cname-name {
+  color: var(--gold-strong);
+}
+.fx-cname-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+.fx-cname-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+  font-size: var(--fs-md);
+  white-space: nowrap;
+}
+.fx-flag-big {
+  color: var(--gold);
+}
+.fx-flag-col {
+  color: var(--crystal);
+}
+tr.is-caught .fx-cname-name,
+.fx-card2.is-caught .fx-cname-name {
+  color: var(--text-3);
+}
+.fx-cspot {
+  display: flex;
+  flex-direction: column;
+  color: inherit;
+  text-decoration: none;
+  line-height: 1.35;
+}
+.fx-cspot-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.fx-cspot-name svg {
+  color: var(--text-3);
+}
+.fx-cspot-zone {
+  font-size: 12px;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+.fx-cspot:hover .fx-cspot-name {
+  color: var(--gold-strong);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* 釣法：釣餌 → 竿型／提鉤 → 魚 */
+.catch-path {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: nowrap;
+}
+.catch-icon {
+  display: inline-flex;
+}
+.catch-arrow {
+  flex-shrink: 0;
+  color: var(--text-3);
+}
+.tug-hook {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+.tug-hook .tug {
+  min-width: 20px;
+  height: 14px;
+  font-size: 10px;
+}
+.tug-0 {
+  color: var(--text-3);
+  background: var(--surface-3);
+}
+
+/* 時間軸 */
+.fx-tl {
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  overflow: hidden;
+}
+.fx-tl-head,
+.fx-tl-row {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+}
+.fx-tl-head {
+  height: 32px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+}
+.fx-tl-axis,
+.fx-tl-track {
+  position: relative;
+  margin-right: var(--sp-3);
+}
+.fx-tl-tick {
+  position: absolute;
+  top: 8px;
+  transform: translateX(-50%);
+  font-size: 11px;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.fx-tl-rows {
+  display: flex;
+  flex-direction: column;
+}
+.fx-tl-row {
+  min-height: 44px;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+}
+.fx-tl-row:last-child {
+  border-bottom: 0;
+}
+.fx-tl-name {
+  padding: 4px 12px;
+  min-width: 0;
+}
+.fx-tl-name .fx-cname img {
+  width: 28px;
+  height: 28px;
+}
+.fx-tl-track {
+  height: 100%;
+  min-height: 44px;
+}
+.fx-tl-grid {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--border);
+}
+.fx-tl-bar {
+  position: absolute;
+  top: 50%;
+  height: 16px;
+  margin-top: -8px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--success) 35%, var(--surface-3));
+}
+.fx-tl-bar.is-now {
+  background: var(--success);
+}
+.fx-tl-now {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--danger);
+}
+
+/* 卡片 */
+.fx-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: var(--sp-3);
+}
+.fx-cards.is-mini {
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: var(--sp-2);
+}
+.fx-card2 {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--sp-3);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  overflow: hidden;
+}
+.fx-card2.is-open {
+  border-color: color-mix(in srgb, var(--success) 45%, var(--border));
+}
+.fx-card2-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--success);
+  transform-origin: left;
+}
+.fx-card2-cd .status {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+}
+.fx-card2-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+.fx-card2-path {
+  padding: var(--sp-2);
+  border-radius: var(--r-md);
+  background: var(--surface-sunken);
+  overflow-x: auto;
+}
+.fx-card2-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  font-size: var(--fs-sm);
+}
+.fx-card2-dt {
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.fx-cards.is-mini .fx-card2 {
+  padding: var(--sp-2) var(--sp-3);
+  gap: 4px;
+}
+.fx-cards.is-mini .fx-card2-cd .status-sub {
+  display: none;
+}
+.fx-cards.is-mini .fx-card2-path {
+  padding: 4px 6px;
+}
+
+/* 篩選面板 */
+.fx-filter {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 61;
+  width: min(380px, 100vw);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding: var(--sp-4) var(--sp-4) calc(var(--sp-5) + env(safe-area-inset-bottom));
+  background: var(--surface-2);
+  border-left: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-pop);
+  animation: fx-slide-in var(--dur-slow) var(--ease-out);
+}
+.fx-filter:focus {
+  outline: none;
+}
+.fx-filter-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.fx-filter-head h2 {
+  font-family: var(--font-serif);
+  font-size: var(--fs-lg);
+}
+.fx-filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.fx-filter-group h3 {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-2);
+}
+.fx-filter-row {
+  display: flex;
+  gap: 6px;
+}
+.fx-filter-seg {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.fx-filter-opt {
+  flex: 1 1 auto;
+  min-width: 44px;
+  min-height: 32px;
+  padding: 0 8px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  transition: background var(--dur) var(--ease-out), color var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out);
+}
+.fx-filter-opt[aria-pressed='true'] {
+  color: var(--on-gold);
+  background: var(--gold);
+  border-color: var(--gold);
+  font-weight: 600;
+}
+.fx-filter-all {
+  flex: 0 0 52px;
+}
+.fx-filter-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+  margin-top: auto;
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--border);
+}
+
 /* ---------- 響應式 ---------- */
 @media (max-width: 1279px) {
   .fx-row.no-spot {
@@ -1940,6 +2704,90 @@ html.fx-scroll-lock {
   .fx-ach-next {
     margin-left: 0;
   }
+  .fx-filter-btn {
+    margin-left: 0;
+  }
+  /* 手機：固定欄窄一點，留空間給倒數 */
+  .fx-ctable-act {
+    width: 60px;
+    min-width: 60px;
+    padding-left: 4px !important;
+  }
+  .fx-ctable-name {
+    left: 60px;
+    min-width: 130px;
+    max-width: 150px;
+  }
+  .fx-ctable-name .fx-cname-name {
+    white-space: normal;
+  }
+  .fx-ctable-name .fx-cname img {
+    width: 28px;
+    height: 28px;
+  }
+  .fx-tl-head,
+  .fx-tl-row {
+    grid-template-columns: 120px minmax(0, 1fr);
+  }
+  .fx-tl-name .fx-patch {
+    display: none;
+  }
+  .fx-tl-name .fx-cname-name {
+    white-space: normal;
+    font-size: 12px;
+  }
+  .fx-cards,
+  .fx-cards.is-mini {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* 航班表在手機改成一班一張卡片 */
+  .fx-voyages {
+    min-width: 0;
+    border: 0;
+    background: transparent;
+  }
+  .fx-voyages thead {
+    display: none;
+  }
+  .fx-voyages tbody {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+  }
+  .fx-voyages tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'time targets'
+      'route route'
+      'stops stops';
+    gap: 6px var(--sp-3);
+    padding: var(--sp-3);
+    border-radius: var(--r-md);
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .fx-voyages tr.is-boarding {
+    background: var(--success-soft);
+  }
+  .fx-voyages td {
+    padding: 0;
+    border: 0;
+    background: transparent !important;
+  }
+  .fx-voyages td:nth-child(1) {
+    grid-area: time;
+  }
+  .fx-voyages td:nth-child(2) {
+    grid-area: targets;
+  }
+  .fx-voyages td:nth-child(3) {
+    grid-area: route;
+  }
+  .fx-voyages td:nth-child(4) {
+    grid-area: stops;
+    font-size: 12px;
+  }
   .fx-detail {
     width: 100vw;
     border-left: 0;
@@ -1987,6 +2835,18 @@ html.fx-scroll-lock {
     height: 40px;
   }
   .fx-link-fish {
+    min-height: 44px;
+  }
+  .fx-mode {
+    width: 44px;
+    height: 44px;
+  }
+  .fx-icon-btn,
+  .fx-caught {
+    width: 40px;
+    height: 40px;
+  }
+  .fx-filter-opt {
     min-height: 44px;
   }
   .fx-tree-row,

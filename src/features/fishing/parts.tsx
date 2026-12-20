@@ -104,6 +104,68 @@ export function BaitChain({
   );
 }
 
+/* ---------- 釣法（比照魚糕）：釣餌 → [竿型／提鉤] 魚 → … → [竿型／提鉤] 目標 ---------- */
+/** 竿型標記疊在提鉤圖示上方 */
+export function TugHook({ tug, hook, size = 18 }: { tug?: Tug; hook?: 'p' | 'P'; size?: number }) {
+  if (!tug && !hook) return null;
+  return (
+    <span className="tug-hook">
+      {tug ? <TugBadge tug={tug} /> : <span className="tug tug-0">?</span>}
+      {hook && <HookIcon h={hook} size={size} />}
+    </span>
+  );
+}
+
+export function CatchPath({
+  data,
+  fish,
+  fishById,
+  size = 30,
+}: {
+  data: FishingData;
+  fish: Fish;
+  fishById: Map<number, Fish>;
+  size?: number;
+}) {
+  if (fish.gig) {
+    return <span className="badge">刺魚 · {GIG_LABEL[fish.gig]}</span>;
+  }
+  if (!fish.b?.length) return <span className="muted">釣法未知</span>;
+  const icon = (id: number, key: string | number) => {
+    const name = data.items[id]?.n ?? `#${id}`;
+    return (
+      <span className="catch-icon" key={key} title={name}>
+        <GameIcon icon={data.items[id]?.i ?? 0} size={size} label={name} />
+      </span>
+    );
+  };
+  const [bait, ...mooch] = fish.b;
+  return (
+    <span className="catch-path">
+      {(Array.isArray(bait) ? bait : [bait]).map((b, i) => (
+        <Fragment key={b}>
+          {i > 0 && <span className="bait-or">或</span>}
+          {icon(b, b)}
+        </Fragment>
+      ))}
+      {mooch.map((step, i) => {
+        const ids = Array.isArray(step) ? step : [step];
+        const m = fishById.get(ids[0]);
+        return (
+          <Fragment key={i}>
+            <ArrowRight className="catch-arrow" size={14} aria-hidden="true" />
+            <TugHook tug={m?.tug} hook={m?.h} />
+            {ids.map((id) => icon(id, id))}
+          </Fragment>
+        );
+      })}
+      <ArrowRight className="catch-arrow" size={14} aria-hidden="true" />
+      <TugHook tug={fish.tug} hook={fish.h} />
+      {icon(fish.id, 'target')}
+    </span>
+  );
+}
+
 /* ---------- 天氣條件：前一時段 → 目前 ---------- */
 export function WeatherIcons({ data, ids, size = 22 }: { data: FishingData; ids: number[]; size?: number }) {
   return (
@@ -198,8 +260,10 @@ export function FishTags({ data, fish, compact = false }: { data: FishingData; f
 
 /* ---------- 狀態／倒數 ---------- */
 export function StatusText({ st, now, fish }: { st: FishStatus | undefined; now: number; fish: Fish }) {
-  if (!isConditional(fish)) return <span className="status status-always">隨時可釣</span>;
-  if (!st?.window) return <span className="status status-none">130 天內不會出現</span>;
+  if (!st?.window) {
+    if (!isConditional(fish)) return <span className="status status-always">隨時可釣</span>;
+    return <span className="status status-none">130 天內不會出現</span>;
+  }
   const w = st.window;
   if (st.open) {
     return (

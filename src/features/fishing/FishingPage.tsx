@@ -1,4 +1,4 @@
-import { AlertTriangle, BookOpen, CloudSun, Loader2, Timer } from 'lucide-react';
+import { AlertTriangle, BookOpen, CloudSun, Loader2, Ship, Timer } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ToastContext } from '../../lib/toast';
 import { useMediaQuery, usePersistentState } from '../../lib/usePersistentState';
@@ -11,11 +11,13 @@ import { useNow, useStatusCache } from './hooks';
 import { STORAGE_KEY, emptyState, migrateState, toggleIn, type FishingState } from './state';
 import { buildHash, parseFishingHash, type FishView } from './route';
 import { useFishIndex, useFishingData } from './useFishingData';
+import { OceanRouteView, OceanSchedule } from './OceanView';
 import { WeatherView } from './WeatherView';
 
-const VIEWS: { v: Exclude<FishView, 'spot'>; label: string; short: string; icon: typeof Timer }[] = [
+const VIEWS: { v: FishView; label: string; short: string; icon: typeof Timer }[] = [
   { v: 'clock', label: '釣魚時鐘', short: '時鐘', icon: Timer },
   { v: 'log', label: '魚類圖鑑', short: '圖鑑', icon: BookOpen },
+  { v: 'ocean', label: '出海垂釣', short: '海釣', icon: Ship },
   { v: 'weather', label: '天氣預報', short: '天氣', icon: CloudSun },
 ];
 
@@ -35,7 +37,7 @@ export default function FishingPage() {
   const index = useFishIndex(data);
   const route = useFishingRoute();
   const [state, setState] = usePersistentState<FishingState>(STORAGE_KEY, emptyState, migrateState);
-  const statusOf = useStatusCache(index);
+  const statusOf = useStatusCache(index, data);
 
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<number | undefined>(undefined);
@@ -109,7 +111,12 @@ export default function FishingPage() {
   const detailFish = route.fish !== undefined && !inlineDetail ? index?.fishById.get(route.fish) : undefined;
   const caughtSet = useMemo(() => new Set(state.caught), [state.caught]);
 
-  const spotName = route.view === 'log' && route.spot !== undefined ? data?.spots[route.spot]?.n : undefined;
+  const spotName =
+    route.view === 'log' && route.spot !== undefined
+      ? data?.spots[route.spot]?.n
+      : route.view === 'ocean' && route.route !== undefined
+        ? data?.ocean?.routes[route.route]?.n
+        : undefined;
   useEffect(() => {
     const label = VIEWS.find((v) => v.v === route.view)?.label;
     document.title = `${spotName ? `${spotName} · ` : ''}${label} · FF14 工具箱`;
@@ -192,6 +199,12 @@ export default function FishingPage() {
             />
           )}
           {route.view === 'weather' && <WeatherView data={data} index={index} state={state} toggleZone={toggleZone} />}
+          {route.view === 'ocean' &&
+            (route.route !== undefined ? (
+              <OceanRouteView data={data} index={index} routeId={route.route} openFish={openFish} />
+            ) : (
+              <OceanSchedule data={data} />
+            ))}
 
           <p className="fx-credit">
             釣魚條件資料：
@@ -230,7 +243,7 @@ export default function FishingPage() {
         />
       )}
 
-      <nav className="mobile-nav" aria-label="釣魚工具">
+      <nav className="mobile-nav fx-mobile-nav" aria-label="釣魚工具">
         {VIEWS.map((t) => (
           <button key={t.v} type="button" aria-current={route.view === t.v ? 'page' : undefined} onClick={() => go(t.v)}>
             <span className="mobile-nav-icon">

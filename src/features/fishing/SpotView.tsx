@@ -2,7 +2,7 @@ import { ArrowRight, Check, MapPin } from 'lucide-react';
 import { useMemo } from 'react';
 import { CopyName, GameIcon, ProgressBar } from '../../components/ui';
 import { PERIOD_MS, formatEt, periodStart, weatherAt } from './eorzea';
-import { FishRow } from './FishClock';
+import { FishRow } from './FishRow';
 import { formatClock, formatDuration } from './format';
 import { useNow } from './hooks';
 import { TugBadge } from './parts';

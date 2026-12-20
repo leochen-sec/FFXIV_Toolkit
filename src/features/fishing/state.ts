@@ -1,6 +1,8 @@
 export const STORAGE_KEY = 'ff14tool.fishing';
 
-export type ClockScope = 'timed' | 'big' | 'col';
+/** 釣魚時鐘的顯示模式（比照魚糕）：列表、簡易列表、時間軸、卡片、簡易卡片 */
+export type ClockMode = 'table' | 'simple' | 'timeline' | 'card' | 'mini';
+const CLOCK_MODES: ClockMode[] = ['table', 'simple', 'timeline', 'card', 'mini'];
 /** 圖鑑：釣魚筆記（含出海垂釣）或刺魚筆記 */
 export type LogKind = 'fish' | 'spear';
 
@@ -11,10 +13,13 @@ export interface FishingState {
   /** 釘選在時鐘最上方的魚 */
   pinned: number[];
   clock: {
-    scope: ClockScope;
-    /** 只看這些資料片（空陣列 = 全部） */
-    exps: number[];
-    hideCaught: boolean;
+    mode: ClockMode;
+    /**
+     * 篩選中被關掉的選項（預設全開，比照魚糕）：
+     * v:版本、f:fish|ocean（魚類）、k:normal|big|legend|oceanRare|oceanLegend（種類）、
+     * c:timed|always（限制條件）、s:done|todo（完成狀態）、m:rod|spear（捕獲方式）
+     */
+    off: string[];
   };
   log: {
     kind: LogKind;
@@ -27,7 +32,7 @@ export const emptyState = (): FishingState => ({
   v: 1,
   caught: [],
   pinned: [],
-  clock: { scope: 'timed', exps: [], hideCaught: false },
+  clock: { mode: 'table', off: [] },
   log: { kind: 'fish' },
   weatherZones: [],
 });
@@ -46,9 +51,8 @@ export function migrateState(raw: unknown): FishingState {
     caught: numList(r.caught),
     pinned: numList(r.pinned),
     clock: {
-      scope: clock.scope === 'big' || clock.scope === 'col' ? clock.scope : 'timed',
-      exps: numList(clock.exps),
-      hideCaught: clock.hideCaught === true,
+      mode: CLOCK_MODES.includes(clock.mode as ClockMode) ? (clock.mode as ClockMode) : 'table',
+      off: Array.isArray(clock.off) ? clock.off.filter((x): x is string => typeof x === 'string') : [],
     },
     log: {
       kind: log.kind === 'spear' ? 'spear' : 'fish',

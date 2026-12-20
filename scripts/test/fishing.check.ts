@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { ET_HOUR_MS, PERIOD_MS, etHours, weatherAt } from '../../src/features/fishing/eorzea.ts';
 import { availability, averageDowntime, findWindows, fishStatus, isConditional } from '../../src/features/fishing/windows.ts';
+import { VOYAGE_MS, routeTargets, voyagesAt } from '../../src/features/fishing/ocean.ts';
 import type { Fish, FishingData } from '../../src/features/fishing/types.ts';
 
 const data: FishingData = JSON.parse(readFileSync('public/data/fishing.json', 'utf8'));
@@ -150,6 +151,39 @@ for (const f of data.fish) {
   if (total('專研釣魚筆記') !== logCount) fail('專研釣魚筆記 should count all log fish');
   for (const [id, s] of Object.entries(data.spots)) if (!s.f.length) fail(`spot ${id} has no fish`);
   for (const f of data.fish) if (f.gig === '?') fail(`${f.id} spearfish shadow size unknown`);
+}
+
+// 8) 出海垂釣：航班順序與社群工具相同；藍魚與成就目標與魚糕顯示的一致
+{
+  const o = data.ocean;
+  if (!o || o.table.length !== 144) fail('ocean table should have 144 voyages');
+  else {
+    // proyebat 的 Ocean Fishing Time Calculator：第 c 個 2 小時時段的近海航線＝PATTERN[(c + 84) % 144]（前 24 筆）
+    const PATTERN = [7, 10, 1, 4, 8, 11, 2, 5, 12, 3, 6, 7, 10, 1, 4, 8, 11, 2, 5, 9, 3, 6, 7, 10];
+    const base = Math.floor(Date.parse('2026-12-20T00:00:00Z') / VOYAGE_MS);
+    for (let c = base; c < base + 144; c++) {
+      const i = (c + 84) % 144;
+      if (i >= PATTERN.length) continue;
+      const got = voyagesAt(data, c).find((v) => v.pier === 'indigo')?.route;
+      if (got !== PATTERN[i]) fail(`voyage at chunk ${c}: route ${got} != ${PATTERN[i]}`);
+    }
+    const names = (ids: number[]) => ids.map((id) => data.items[id]?.n).sort().join('+');
+    const achName = (ids: number[]) => ids.map((a) => o.ach[a]?.n).join('+');
+    const expect: [number, string, string][] = [
+      [2, '依拉絲莫龍+索蒂斯', ''],
+      [9, '依拉絲莫龍+哈弗古法', ''],
+      [8, '海洋蟾蜍', '橫路不通'],
+      [7, '', '魟隆隆衝衝衝'],
+      [14, '梅泉寶龜+琉璃龍', ''],
+      [1, '', '八爪旅人'],
+      [5, '珊瑚蝠鱝', '捕鯊人'],
+    ];
+    for (const [route, blue, ach] of expect) {
+      const t = routeTargets(data, route);
+      if (names(t.blue.map((b) => b.fish)) !== blue) fail(`route ${route} blue ${names(t.blue.map((b) => b.fish))} != ${blue}`);
+      if (achName(t.ach) !== ach) fail(`route ${route} achievements ${achName(t.ach)} != ${ach}`);
+    }
+  }
 }
 
 // 6) 平均休眠時長＝相鄰時段間隔的平均

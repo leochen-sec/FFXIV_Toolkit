@@ -21,6 +21,8 @@ export function sheetReader(src) {
     });
     const rows = records.slice(3).map((r) => ({
       key: r[0],
+      /** 原始欄位（給沒有欄名的欄位用） */
+      raw: r,
       f(field) {
         const i = col.get(field);
         if (i === undefined) throw new Error(`${name} 沒有欄位 ${field}`);

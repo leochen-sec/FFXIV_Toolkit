@@ -11,6 +11,36 @@ export interface FishingData {
   items: Record<string, Named>;
   /** 釣魚成就系列（專研釣魚筆記、願者上鉤…） */
   achievements?: AchievementSeries[];
+  /** 出海垂釣 */
+  ocean?: OceanData;
+}
+
+export interface OceanData {
+  /** 航班表第幾列＝(floor(UNIX 秒 / 7200) + offset) % table.length */
+  offset: number;
+  routes: Record<string, OceanRoute>;
+  stops: Record<string, OceanStop>;
+  /** 每一班：[近海航線, 遠洋航線]（0＝沒有） */
+  table: [number, number][];
+  /** 出海垂釣成就：名稱、圖示、說明 */
+  ach: Record<string, { n: string; i: number; d: string }>;
+}
+
+export interface OceanRoute {
+  n: string;
+  /** 三個停靠點：[停靠點 ID, 時段]，時段 1 白天、2 日落、3 夜晚 */
+  s: [number, number][];
+  /** 可挑戰的成就 */
+  a?: number[];
+}
+
+export interface OceanStop {
+  /** 釣場名稱 */
+  n: string;
+  /** 一般釣場 */
+  m: number;
+  /** 幻海流釣場（0＝沒有） */
+  s: number;
 }
 
 export interface AchievementSeries {
@@ -63,6 +93,8 @@ export interface Fish {
   it?: number;
   /** 魚王／傳說魚 */
   big?: 1;
+  /** 魚皇（傳說魚） */
+  leg?: 1;
   /** 可用魚眼無視時間條件 */
   eye?: 1;
   /** 需要釣組 */
@@ -79,6 +111,10 @@ export interface Fish {
   spd?: number;
   /** 計入釣魚筆記／刺魚筆記（成就計數） */
   lg?: 1;
+  /** 出海垂釣星數（★★★★★＝藍魚等傳說魚） */
+  os?: number;
+  /** 計入的出海垂釣成就 */
+  oa?: number;
   /** 誘餌：a 雄心之餌、m 謙遜之餌 */
   lure?: 'a' | 'm';
   /** 需要的傳承錄（物品 ID） */

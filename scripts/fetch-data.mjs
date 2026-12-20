@@ -51,6 +51,11 @@ const SHEETS = [
   'Map',
   'MapMarker',
   'Aetheryte',
+  'IKDRoute',
+  'IKDRouteTable',
+  'IKDSpot',
+  'IKDFishParam',
+  'IKDContentBonus',
   'Weather',
   'WeatherRate',
   'CollectablesShopItem',
@@ -89,7 +94,7 @@ await download(`https://raw.githubusercontent.com/${FISH_REPO}/${FISH_BRANCH}/js
 
 await mkdir(TEAMCRAFT_OUT, { recursive: true });
 await writeSource(TEAMCRAFT_REPO, TEAMCRAFT_BRANCH, TEAMCRAFT_OUT);
-for (const file of ['fishing-sources', 'spearfishing-sources', 'item-patch', 'patch-names']) {
+for (const file of ['fishing-sources', 'spearfishing-sources', 'item-patch', 'patch-names', 'legendary-fish']) {
   await download(
     `https://raw.githubusercontent.com/${TEAMCRAFT_REPO}/${TEAMCRAFT_BRANCH}/libs/data/src/lib/json/${file}.json`,
     join(TEAMCRAFT_OUT, `${file}.json`),

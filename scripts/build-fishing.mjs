@@ -37,6 +37,8 @@ const tcSpear = JSON.parse(await readFile(join(TEAMCRAFT, 'spearfishing-sources.
 const itemPatch = JSON.parse(await readFile(join(TEAMCRAFT, 'item-patch.json'), 'utf8'));
 const patchNames = JSON.parse(await readFile(join(TEAMCRAFT, 'patch-names.json'), 'utf8'));
 const patchOf = (id) => Number(patchNames[itemPatch[id]]?.version) || undefined;
+// 魚皇（傳說魚）
+const legendary = new Set(Object.keys(JSON.parse(await readFile(join(TEAMCRAFT, 'legendary-fish.json'), 'utf8'))).map(Number));
 
 const [
   Item, FishParameter, FishingSpot, FishingNoteInfo, GatheringSubCategory, LevelTable,
@@ -49,7 +51,15 @@ const [
   sheet('CollectablesShopItem'), sheet('CollectablesShopRefine'), sheet('CollectablesShopRewardScrip'),
   sheet('GatheringPointBase'), sheet('Achievement'),
 ]);
-const [MapMarker, Aetheryte] = await Promise.all([sheet('MapMarker'), sheet('Aetheryte')]);
+const [MapMarker, Aetheryte, IKDRoute, IKDRouteTable, IKDSpot, IKDFishParam, IKDContentBonus] = await Promise.all([
+  sheet('MapMarker'),
+  sheet('Aetheryte'),
+  sheet('IKDRoute'),
+  sheet('IKDRouteTable'),
+  sheet('IKDSpot'),
+  sheet('IKDFishParam'),
+  sheet('IKDContentBonus'),
+]);
 
 // 地圖標記依 MapMarkerRange 分組（列的 key 是「範圍.序號」）
 const markersByRange = new Map();
@@ -343,6 +353,9 @@ function baseFish(id) {
   }
   const note = noteByItem.get(id);
   if (note?.f('IsCollectable') === 'True') rec.col = 1;
+  // 出海垂釣的星數（★～★★★★★；★★★★★ 是藍魚等傳說魚）
+  const stars = int(fp?.f('OceanStars'));
+  if (stars > 0) rec.os = stars;
   // 收藏品：收藏價值門檻與交換的票券
   const cs = collectableByItem.get(id);
   if (cs) {
@@ -391,6 +404,7 @@ for (const f of Object.values(tracker.FISH)) {
   if (f.predators.length) rec.pr = f.predators;
   if (f.intuitionLength) rec.it = f.intuitionLength;
   if (f.bigFish) rec.big = 1;
+  if (legendary.has(id)) rec.leg = 1;
   if (f.fishEyes) rec.eye = 1;
   if (f.snagging) rec.snag = 1;
   if (f.collectable != null) rec.col = 1;
@@ -440,6 +454,72 @@ const inLog = new Set([
   ...SpearfishingItem.rows.filter((r) => r.f('IsVisible') === 'True').map((r) => int(r.f('Item'))),
 ]);
 for (const rec of fishList) if (inLog.has(rec.id)) rec.lg = 1;
+
+// ---- 出海垂釣：航線、停靠點與航班表 ----
+// 航班每 2 小時一班（整點登船），兩個碼頭（近海：利姆薩・羅敏薩；遠洋：黃金港）各一條航線。
+// 航線表 IKDRouteTable 共 144 列，依序一列一班；第幾列＝(floor(UNIX 秒 / 7200) + OCEAN_OFFSET) % 144。
+// 偏移量取自社群工具（proyebat 的 Ocean Fishing Time Calculator 與 FFXIV Ocean Fishing Stream Deck 外掛：
+// 它們的航班順序等於本表從第 100 列開始，登船時間對應 floor(UNIX/7200) + 84），換算後為 40
+const OCEAN_OFFSET = 40;
+// 各航線可挑戰的出海垂釣成就（社群整理的固定對應，與遊戲中的任務設計相同）
+const OCEAN_ROUTE_ACHIEVEMENTS = {
+  1: ['八爪旅人'],
+  3: ['龍馬驚神'],
+  4: ['水母狂魔'],
+  5: ['捕鯊人'],
+  7: ['魟隆隆衝衝衝'],
+  8: ['橫路不通'],
+  10: ['氣魨四海'],
+  11: ['氣魨四海', '魟隆隆衝衝衝'],
+  13: ['四海大寶貝'],
+  15: ['四海大寶貝', '大蝦可重新來過'],
+  16: ['魷型中隊精英'],
+  17: ['魷型中隊精英'],
+};
+const ocean = { offset: OCEAN_OFFSET, routes: {}, stops: {}, table: [], ach: {} };
+{
+  const achByName = new Map(Achievement.rows.filter((r) => r.f('Name')).map((r) => [r.f('Name'), r]));
+  for (const r of IKDSpot.rows) {
+    const id = int(r.key);
+    const main = int(r.f('SpotMain'));
+    if (!id || !spots[main]) continue;
+    const sub = int(r.f('SpotSub'));
+    ocean.stops[id] = { n: spots[main].n, m: main, s: spots[sub] ? sub : 0 };
+  }
+  for (const r of IKDRoute.rows) {
+    const id = int(r.key);
+    const name = r.f('Name');
+    if (!id || !name) continue;
+    // 每個停靠點：[IKDSpot ID, 時段]，時段 1 白天、2 日落、3 夜晚
+    const s = [0, 1, 2].map((i) => [int(r.f(`Spot[${i}]`)), int(r.f(`Time[${i}]`))]);
+    if (s.some(([sp]) => !ocean.stops[sp])) continue;
+    const route = { n: name, s };
+    const achs = (OCEAN_ROUTE_ACHIEVEMENTS[id] ?? []).map((n) => achByName.get(n)).filter(Boolean);
+    if (achs.length) {
+      route.a = achs.map((a) => int(a.key));
+      for (const a of achs) ocean.ach[int(a.key)] = { n: a.f('Name'), i: int(a.f('Icon')), d: a.f('Description') };
+    }
+    ocean.routes[id] = route;
+  }
+  // 計入航線成就的魚（IKDFishParam → 出海垂釣獎勵 IKDContentBonus，名稱與成就相同，例如八爪旅人）
+  const fishByIdLocal = new Map(fishList.map((f) => [f.id, f]));
+  for (const r of IKDFishParam.rows) {
+    const bonus = IKDContentBonus.get(r.f('IKDContentBonus'))?.f('Objective');
+    const ach = bonus && achByName.get(bonus);
+    const item = int(FishParameter.get(r.f('Fish'))?.f('Item'));
+    const rec = fishByIdLocal.get(item);
+    if (!ach || !rec) continue;
+    rec.oa = int(ach.key);
+    ocean.ach[int(ach.key)] ??= { n: ach.f('Name'), i: int(ach.f('Icon')), d: ach.f('Description') };
+  }
+  // 航班表：[近海航線, 遠洋航線]（不存在的航線記為 0）
+  const rows = IKDRouteTable.rows.slice().sort((a, b) => int(a.key) - int(b.key));
+  for (const r of rows) {
+    const indigo = int(r.f('Route'));
+    const ruby = int(r.raw?.[2] ?? 0);
+    ocean.table.push([ocean.routes[indigo] ? indigo : 0, ruby]);
+  }
+}
 
 // ---- 釣魚成就：每個系列的各階門檻與計入的魚 ----
 // 累計型成就（Type 1）以計數器 Key 分系列；達成型成就（Type 2）由其他成就組成
@@ -508,6 +588,7 @@ const data = {
   weathers,
   items,
   achievements,
+  ocean,
 };
 
 await mkdir(OUT, { recursive: true });

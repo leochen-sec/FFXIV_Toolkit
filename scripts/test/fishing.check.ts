@@ -1,7 +1,7 @@
 // 釣魚時段引擎檢查：node --experimental-strip-types scripts/test/fishing.check.ts
 import { readFileSync } from 'node:fs';
 import { ET_HOUR_MS, PERIOD_MS, etHours, weatherAt } from '../../src/features/fishing/eorzea.ts';
-import { availability, findWindows, fishStatus, isConditional } from '../../src/features/fishing/windows.ts';
+import { availability, averageDowntime, findWindows, fishStatus, isConditional } from '../../src/features/fishing/windows.ts';
 import type { Fish, FishingData } from '../../src/features/fishing/types.ts';
 
 const data: FishingData = JSON.parse(readFileSync('public/data/fishing.json', 'utf8'));
@@ -110,6 +110,39 @@ for (const f of data.fish) {
   if ((f.w || f.pw) && !ratesOf(f)) fail(`${f.id} needs weather but zone has no weather rates`);
 }
 for (const [id, s] of Object.entries(data.spots)) if (!data.zones[s.z]) fail(`spot ${id} zone ${s.z} missing`);
+
+// 5) 釣法資料：每種魚都有釣法；所有釣法的釣場、釣餌存在，代碼合法
+for (const f of data.fish) {
+  if (!f.b && !f.gig) fail(`${f.id} has no catch method`);
+  for (const [spot, bait, tug, hook, snag, mg] of f.m ?? []) {
+    if (!data.spots[spot]) fail(`${f.id} method spot ${spot} missing`);
+    if (!data.items[bait]) fail(`${f.id} method bait ${bait} missing`);
+    if (![0, 1, 2, 3].includes(tug) || !['', 'p', 'P'].includes(hook) || ![0, 1].includes(snag) || !(mg >= 0)) fail(`${f.id} bad method code`);
+  }
+  if (f.cv && !f.cv.every((v, i) => v > 0 && (i === 0 || v > f.cv![i - 1]))) fail(`${f.id} collectability not ascending`);
+  if (f.cr && !data.items[f.cr[0]]) fail(`${f.id} scrip item missing`);
+  for (const t of f.ot ?? []) if (![1, 2, 3].includes(t)) fail(`${f.id} bad ocean time ${t}`);
+}
+// 參考值：魚糕顯示的鰱魚（!、精準提鉤）、吞雷魚（獲得力 349）、奧闊水蛙收藏價值與報酬
+{
+  const f = fishById.get(4926);
+  if (f?.tug !== 1 || f.h !== 'p') fail(`鰱魚 tug/hook ${f?.tug}/${f?.h}`);
+  if (fishById.get(7937)?.mg !== 349) fail('吞雷魚 minimum gathering');
+  const frog = fishById.get(43685);
+  if (frog?.cv?.join() !== '70,117,166' || frog.cr?.join() !== '41785,30,37,60') fail('奧闊水蛙 collectable');
+  if (fishById.get(29791)?.ot?.join() !== '2') fail('依拉絲莫龍 ocean time should be day');
+}
+
+// 6) 平均休眠時長＝相鄰時段間隔的平均
+{
+  const f = fishById.get(7937)!;
+  const from = Date.parse('2026-12-20T20:04:00+08:00');
+  const ws = findWindows(f, ratesOf(f), from, 12);
+  let gap = 0;
+  for (let i = 0; i + 1 < ws.length; i++) gap += ws[i + 1].start - ws[i].end;
+  const avg = averageDowntime(f, ratesOf(f), from, 12);
+  if (avg === undefined || Math.abs(avg - gap / (ws.length - 1)) > 1) fail('averageDowntime mismatch');
+}
 
 console.log(`conditional fish ${conditional}, no window within search range ${never}, ${elapsed.toFixed(0)} ms`);
 if (failures) {

@@ -1,6 +1,6 @@
 /** public/data/fishing.json（scripts/build-fishing.mjs 產生） */
 export interface FishingData {
-  meta: { tc: SourceInfo; tracker: SourceInfo; builtAt: string };
+  meta: { tc: SourceInfo; tracker: SourceInfo; teamcraft?: SourceInfo; builtAt: string };
   fish: Fish[];
   /** 釣場；刺魚釣場的 ID 從 100000 起 */
   spots: Record<string, Spot>;
@@ -23,6 +23,9 @@ export interface Named {
 }
 
 export type Tug = 1 | 2 | 3;
+
+/** 一種已知的釣法：[釣場, 釣餌（可能是以小釣大的魚）, 竿型（0 = 未知）, 提鉤（'' = 未知）, 需要釣組, 最低獲得力] */
+export type Method = [spot: number, bait: number, tug: 0 | Tug, hook: '' | 'p' | 'P', snag: 0 | 1, minGathering: number];
 
 export interface Fish {
   /** 物品 ID */
@@ -63,6 +66,18 @@ export interface Fish {
   lure?: 'a' | 'm';
   /** 需要的傳承錄（物品 ID） */
   fk?: number;
+  /** 所有已知的釣法（Teamcraft），主要釣場的排在前面 */
+  m?: Method[];
+  /** 主要釣場的最低獲得力 */
+  mg?: number;
+  /** 攻略影片網址 */
+  vid?: string;
+  /** 出海垂釣的出現時段：1 日落、2 白天、3 夜晚（沒有表示不限） */
+  ot?: number[];
+  /** 收藏價值門檻：低、中（、高） */
+  cv?: number[];
+  /** 收藏品報酬：[票券物品 ID, 低, 中, 高] */
+  cr?: [number, number, number, number];
   /** 有 Fish Tracker 的條件資料 */
   k?: 1;
 }

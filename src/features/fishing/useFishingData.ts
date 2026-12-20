@@ -27,10 +27,17 @@ export function useFishingData() {
   return { state, retry: () => setAttempt((n) => n + 1) };
 }
 
-/** 釣魚指南文字（較大，打開魚的詳細資料時才載入，載入一次後共用） */
-let textPromise: Promise<Record<string, string>> | undefined;
-export function useFishText(id: number | undefined): string | undefined | null {
-  const [texts, setTexts] = useState<Record<string, string> | null | undefined>(undefined);
+export interface FishText {
+  /** 釣魚指南 */
+  guide: string;
+  /** 物品說明（水族箱、魚拓等） */
+  desc: string;
+}
+
+/** 說明文字（較大，打開魚的詳細資料時才載入，載入一次後共用）；載入中為 undefined、失敗為 null */
+let textPromise: Promise<Record<string, [string, string]>> | undefined;
+export function useFishText(id: number | undefined): FishText | undefined | null {
+  const [texts, setTexts] = useState<Record<string, [string, string]> | null | undefined>(undefined);
   useEffect(() => {
     if (id === undefined) return;
     let alive = true;
@@ -50,7 +57,9 @@ export function useFishText(id: number | undefined): string | undefined | null {
     };
   }, [id]);
   if (texts === null) return null;
-  return id === undefined || !texts ? undefined : (texts[id] ?? '');
+  if (id === undefined || !texts) return undefined;
+  const [guide = '', desc = ''] = texts[id] ?? [];
+  return { guide, desc };
 }
 
 export interface FishIndex {

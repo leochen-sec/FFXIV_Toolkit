@@ -199,7 +199,15 @@ export default function FishingPage() {
             <a href={`${import.meta.env.BASE_URL}data/LICENSE-fish-tracker.txt`} target="_blank" rel="noreferrer">
               MIT 授權
             </a>
-            ）· 名稱與釣場：台服客戶端資料 · 時間表依遊戲天氣演算法計算 · 地圖：XIVAPI
+            ）· 釣餌、竿型與提鉤：
+            <a href="https://github.com/ffxiv-teamcraft/ffxiv-teamcraft" target="_blank" rel="noreferrer">
+              FFXIV Teamcraft
+            </a>
+            （
+            <a href={`${import.meta.env.BASE_URL}data/LICENSE-teamcraft.txt`} target="_blank" rel="noreferrer">
+              MIT 授權
+            </a>
+            ）· 名稱、釣場、收藏品：台服客戶端資料 · 時間表依遊戲天氣演算法計算 · 地圖：XIVAPI
           </p>
         </div>
       </div>

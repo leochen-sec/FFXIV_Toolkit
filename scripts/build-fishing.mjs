@@ -1,4 +1,5 @@
-// 釣魚資料：台服解包（名稱、釣場、天氣）＋ Fish Tracker（時間、天氣、釣餌、竿型等條件）→ 前端 JSON
+// 釣魚資料：台服解包（名稱、釣場、天氣、收藏品）＋ Fish Tracker（時間、天氣、推薦釣法等條件）
+// ＋ Teamcraft（每種魚在各釣場可用的釣餌、竿型、提鉤）→ 前端 JSON
 // 用法：node scripts/build-fishing.mjs [台服 CSV 資料夾] [輸出資料夾]
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
@@ -6,6 +7,7 @@ import { int, readSource, sheetReader } from './lib/sheet.mjs';
 
 const SRC = resolve(process.argv[2] ?? 'data-raw/tc');
 const TRACKER = resolve('data-raw/fish-tracker');
+const TEAMCRAFT = resolve('data-raw/teamcraft');
 const OUT = resolve(process.argv[3] ?? 'public/data');
 const sheet = sheetReader(SRC);
 
@@ -27,13 +29,22 @@ const tracker = {};
   }
 }
 
+// ---- Teamcraft：每種魚在各釣場用過的釣餌、竿型、提鉤（玩家回報整理而成，涵蓋普通魚與出海垂釣）----
+const tcSources = JSON.parse(await readFile(join(TEAMCRAFT, 'fishing-sources.json'), 'utf8'));
+// 物品的實裝版本（Fish Tracker 沒收錄的魚用這個）
+const itemPatch = JSON.parse(await readFile(join(TEAMCRAFT, 'item-patch.json'), 'utf8'));
+const patchNames = JSON.parse(await readFile(join(TEAMCRAFT, 'patch-names.json'), 'utf8'));
+const patchOf = (id) => Number(patchNames[itemPatch[id]]?.version) || undefined;
+
 const [
   Item, FishParameter, FishingSpot, FishingNoteInfo, GatheringSubCategory, LevelTable,
   SpearfishingItem, SpearfishingNotebook, PlaceName, TerritoryType, MapSheet, Weather, WeatherRate,
+  CollectablesShopItem, CollectablesShopRefine, CollectablesShopRewardScrip,
 ] = await Promise.all([
   sheet('Item'), sheet('FishParameter'), sheet('FishingSpot'), sheet('FishingNoteInfo'),
   sheet('GatheringSubCategory'), sheet('GatheringItemLevelConvertTable'), sheet('SpearfishingItem'), sheet('SpearfishingNotebook'),
   sheet('PlaceName'), sheet('TerritoryType'), sheet('Map'), sheet('Weather'), sheet('WeatherRate'),
+  sheet('CollectablesShopItem'), sheet('CollectablesShopRefine'), sheet('CollectablesShopRewardScrip'),
 ]);
 
 const itemName = (id) => Item.get(id)?.f('Name') ?? '';
@@ -104,7 +115,8 @@ for (const r of FishingSpot.rows) {
   const z = zone(tid);
   if (!z) continue;
   const spot = { n: name, z: tid, lv: int(r.f('GatheringLevel')), f: fish };
-  if (z.sf) {
+  // 出海垂釣的釣場在船上，地圖座標沒有意義
+  if (z.sf && !z.o) {
     spot.x = mapCoord(int(r.f('X')), z.sf);
     spot.y = mapCoord(int(r.f('Z')), z.sf);
   }
@@ -158,6 +170,77 @@ const HOOK = { Precision: 'p', Powerful: 'P' };
 const TUG = { light: 1, medium: 2, heavy: 3 };
 const GIG = { Small: 's', Normal: 'n', Large: 'l' };
 const LURE = { Ambitious: 'a', Modest: 'm' };
+/** Teamcraft 的列舉：Tug { MEDIUM, BIG, LIGHT }、Hookset { NORMAL, POWERFUL, PRECISION } */
+const TC_TUG = { 0: 2, 1: 3, 2: 1 };
+const TC_HOOK = { 1: 'P', 2: 'p' };
+/** 收藏品交換的票券（CollectablesShopRewardScrip.Currency → 物品）：大地紫票、大地橙票 */
+const SCRIP = { 4: 33914, 7: 41785 };
+
+const collectableByItem = new Map();
+for (const r of CollectablesShopItem.rows) {
+  const it = int(r.f('Item'));
+  if (it > 0 && !collectableByItem.has(it)) collectableByItem.set(it, r);
+}
+
+/** 可以當作以小釣大釣餌的魚 */
+const isFish = (id) => fishParamByItem.has(id) || spotsOfFish.has(id);
+
+/** 所有已知的釣法：[釣場, 釣餌, 竿型, 提鉤, 釣組, 最低獲得力]（同一組只留一筆） */
+function methodsOf(id) {
+  const list = [];
+  const seen = new Set();
+  for (const e of tcSources[id] ?? []) {
+    if (!spots[e.spot] || !e.bait || !itemName(e.bait)) continue;
+    const m = [e.spot, e.bait, TC_TUG[e.tug] ?? 0, TC_HOOK[e.hookset] ?? '', e.snagging ? 1 : 0, e.minGathering || 0];
+    const key = m.join(',');
+    if (seen.has(key)) continue;
+    seen.add(key);
+    list.push(m);
+  }
+  return list;
+}
+
+/** 在某個釣場的釣法鏈：[釣餌, 以小釣大的魚…]；優先使用一般釣餌，否則往上追以小釣大的魚 */
+function chainAt(id, spot, visiting = new Set()) {
+  if (visiting.size > 4 || visiting.has(id)) return undefined;
+  const entries = (tcSources[id] ?? []).filter((e) => e.spot === spot && e.bait && itemName(e.bait));
+  if (!entries.length) return undefined;
+  const direct = entries.find((e) => !isFish(e.bait));
+  if (direct) return [direct.bait];
+  visiting.add(id);
+  for (const e of entries) {
+    const sub = chainAt(e.bait, spot, visiting);
+    if (sub) return [...sub, e.bait];
+  }
+  return [entries[0].bait];
+}
+
+/** Teamcraft 的補充資料：所有釣法、最低獲得力、影片、出海垂釣時段；沒有其他來源時也用來推出竿型、提鉤與釣法 */
+function addTeamcraft(rec) {
+  const ms = methodsOf(rec.id);
+  if (!ms.length) return;
+  const primary = rec.s[0];
+  ms.sort((a, b) => (a[0] === primary ? 0 : 1) - (b[0] === primary ? 0 : 1));
+  rec.m = ms;
+  for (const m of ms) useItem(m[1]);
+  const atPrimary = ms.filter((m) => m[0] === primary);
+  const mg = Math.max(0, ...atPrimary.map((m) => m[5]));
+  if (mg > 0) rec.mg = mg;
+  const entries = tcSources[rec.id];
+  const video = entries.find((e) => typeof e.video === 'string' && /^https:\/\//.test(e.video))?.video;
+  if (video) rec.vid = video;
+  // 出海垂釣時段（Teamcraft：ANY、SUNSET、DAY、NIGHT）；只要有一筆不限時段就不標示
+  const times = new Set(entries.map((e) => e.oceanFishingTime).filter((x) => x != null));
+  if (times.size && !times.has(0)) rec.ot = [...times].sort();
+  if (!rec.k) {
+    const pick = atPrimary[0] ?? ms[0];
+    if (pick[2]) rec.tug = pick[2];
+    if (pick[3]) rec.h = pick[3];
+    if (pick[4]) rec.snag = 1;
+    const chain = chainAt(rec.id, pick[0]);
+    if (chain) rec.b = chain;
+  }
+}
 
 function baseFish(id) {
   const rec = { id };
@@ -175,8 +258,26 @@ function baseFish(id) {
   }
   const note = noteByItem.get(id);
   if (note?.f('IsCollectable') === 'True') rec.col = 1;
-  const text = fp?.f('Text') || sp?.f('Description');
-  if (text) texts[id] = text;
+  // 收藏品：收藏價值門檻與交換的票券
+  const cs = collectableByItem.get(id);
+  if (cs) {
+    rec.col = 1;
+    const ref = CollectablesShopRefine.get(cs.f('CollectablesShopRefine'));
+    // 有些收藏品（例如卓越工具的素材）只有兩個門檻，第三個為 0
+    const cv = ref ? ['Low', 'Mid', 'High'].map((k) => int(ref.f(`${k}Collectability`))).filter((v) => v > 0) : [];
+    if (cv.length) rec.cv = cv;
+    const rew = CollectablesShopRewardScrip.get(cs.f('CollectablesShopRewardScrip'));
+    const scrip = rew && SCRIP[int(rew.f('Currency'))];
+    if (scrip) {
+      rec.cr = [scrip, ...['Low', 'Mid', 'High'].map((k) => int(rew.f(`${k}Reward`)))];
+      useItem(scrip);
+    }
+  }
+  // 說明文字：[釣魚指南, 物品說明]
+  const clean = (s) => (s ?? '').replace(/\r\n?/g, '\n').trim();
+  const guide = clean(fp?.f('Text') || sp?.f('Description'));
+  const desc = clean(Item.get(id)?.f('Description'));
+  if (guide || desc) texts[id] = [guide, desc];
   return rec;
 }
 
@@ -215,6 +316,7 @@ for (const f of Object.values(tracker.FISH)) {
   rec.k = 1; // 有 Fish Tracker 的條件資料
   for (const b of f.bestCatchPath.flat()) useItem(b); // 一個步驟可能有多種可用的釣餌
   for (const [p] of f.predators) useItem(p);
+  addTeamcraft(rec);
   useItem(id);
   fishList.push(rec);
   seenFish.add(id);
@@ -226,7 +328,8 @@ for (const [id, sids] of spotsOfFish) {
   const rec = baseFish(id);
   rec.s = sids;
   const z = zones[spots[sids[0]].z];
-  rec.v = z.ex + 2; // 只知道資料片
+  rec.v = patchOf(id) ?? z.ex + 2; // 查不到版本時只知道資料片
+  addTeamcraft(rec);
   useItem(id);
   fishList.push(rec);
   seenFish.add(id);
@@ -245,9 +348,9 @@ for (const [k, s] of Object.entries(spots)) if (!s.f.length) delete spots[k];
 const usedZones = new Set(Object.values(spots).map((s) => s.z));
 for (const k of Object.keys(zones)) if (!usedZones.has(int(k))) delete zones[k];
 
-const [tcSource, trackerSource] = await Promise.all([readSource(SRC), readSource(TRACKER)]);
+const [tcSource, trackerSource, teamcraftSource] = await Promise.all([readSource(SRC), readSource(TRACKER), readSource(TEAMCRAFT)]);
 const data = {
-  meta: { tc: tcSource, tracker: trackerSource, builtAt: new Date().toISOString() },
+  meta: { tc: tcSource, tracker: trackerSource, teamcraft: teamcraftSource, builtAt: new Date().toISOString() },
   fish: fishList,
   spots,
   zones,
@@ -262,7 +365,8 @@ const textJson = JSON.stringify(texts);
 await writeFile(join(OUT, 'fishing-text.json'), textJson);
 
 const tracked = fishList.filter((f) => f.k).length;
+const withMethod = fishList.filter((f) => f.b || f.gig).length;
 console.log(
-  `fish ${fishList.length}（含條件 ${tracked}）· spots ${Object.keys(spots).length} · zones ${Object.keys(zones).length}` +
+  `fish ${fishList.length}（含條件 ${tracked}、有釣法 ${withMethod}）· spots ${Object.keys(spots).length} · zones ${Object.keys(zones).length}` +
     ` · items ${Object.keys(items).length}\n→ fishing.json ${(json.length / 1024).toFixed(0)} KB · fishing-text.json ${(Buffer.byteLength(textJson) / 1024).toFixed(0)} KB`,
 );

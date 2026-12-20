@@ -1,8 +1,8 @@
 import { Check, ExternalLink, Pin, PinOff, Search, X } from 'lucide-react';
 import { useDeferredValue, useMemo, useState } from 'react';
 import { Segmented } from '../../components/ui';
-import { EXPANSIONS, expansionOf, formatPatch } from './format';
-import { useNow } from './hooks';
+import { EXPANSIONS, expansionOf, formatDuration, formatPatch, oceanTimeText } from './format';
+import { downtimeOf, useNow } from './hooks';
 import { BaitChain, Conditions, FishIcon, FishTags, StatusText } from './parts';
 import { spotHash } from './route';
 import type { ClockScope, FishingState } from './state';
@@ -225,6 +225,7 @@ export function FishRow({
   const zone = index.zoneOf(fish);
   // 出海垂釣的魚依航線與時段出現，不適用時間／天氣倒數
   const ocean = index.isOcean(fish);
+  const downtime = !ocean && isConditional(fish) ? downtimeOf(fish, index.ratesOf(fish), now) : undefined;
   return (
     <article className={`fx-row ${showSpot ? '' : 'no-spot'} ${st.open ? 'is-open' : ''} ${caught ? 'is-caught' : ''}`} aria-label={name}>
       <div className="fx-row-actions">
@@ -260,9 +261,12 @@ export function FishRow({
 
       <div className="fx-row-status">
         {ocean ? <span className="status status-always">出海垂釣時出現</span> : <StatusText st={st} now={now} fish={fish} />}
+        {downtime !== undefined && <span className="status-downtime">平均休眠 {formatDuration(downtime)}</span>}
       </div>
 
-      <div className="fx-row-cond">{ocean ? <span className="muted">依航線與時段</span> : <Conditions data={data} fish={fish} />}</div>
+      <div className="fx-row-cond">
+        {ocean ? <span className="muted">出海垂釣 · {oceanTimeText(fish.ot)}</span> : <Conditions data={data} fish={fish} />}
+      </div>
 
       {showSpot && (
         <a

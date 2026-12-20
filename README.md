@@ -32,19 +32,26 @@ FINAL FANTASY XIV 輔助工具集（繁體中文／台服資料）：**公會合
 
 ## 釣魚時鐘
 
-網址 `#/fishing`。收錄台服已實裝（目前到 7.3）的 1658 種魚，其中 1088 種有時間、天氣、釣餌等條件資料。
+網址 `#/fishing`。收錄台服已實裝（目前到 7.3）的 1658 種魚，每一種都有釣法（釣餌、竿型、提鉤），其中 1088 種另有時間、天氣等條件資料。
 
 - **釣魚時鐘**：限時魚依「可釣中（先結束的在前）→ 即將出現」排序，每秒倒數剩餘／等待時間
   - 範圍：限時魚（有時間或天氣條件）、魚王、收藏品；可依版本（2.x–7.x）篩選、搜尋魚名／釣場／地區
-  - 每列顯示：出現條件（艾歐澤亞時間、前一時段天氣 → 天氣）、釣場與座標、推薦釣法（釣餌 → 以小釣大 → 竿型與提鉤）
+  - 每列顯示：倒數與平均休眠時長、出現條件（艾歐澤亞時間、前一時段天氣 → 天氣）、釣場與座標、推薦釣法（釣餌 → 以小釣大 → 竿型與提鉤）
   - 可勾選「已釣到」、釘選常看的魚到最上方
   - 點釣場名稱會在新分頁開啟該釣場的資訊頁
 - **釣場資訊**（`#/fishing/spot/釣場ID`）：位置、座標與地圖、需要的釣餌（點名稱可複製）、地區天氣（前一時段到之後 6 個時段）、這個釣場所有魚的狀態與釣法、同地區的其他釣場
-- **魚的詳細資料**（`#/fishing/clock/物品ID`，可直接分享連結）：釣法、竿型、提鉤、誘餌、釣組、傳承錄、魚眼、漁師之識（需先釣到的魚與數量、目前狀態）、釣場地圖（點一下放大）、未來 10 個出現時段與 7 天內的出現率、遊戲內釣魚指南
+- **魚的詳細資料**（`#/fishing/clock/物品ID`，可直接分享連結）
+  - 釣法：推薦釣法、竿型、提鉤、誘餌、釣組、傳承錄、魚眼、最低獲得力、出海垂釣時段、攻略影片連結
+  - 所有釣法：各釣場用過的每種釣餌（含以小釣大）與竿型、提鉤、獲得力
+  - 漁師之識：需先釣到的魚與數量、目前狀態
+  - 收藏品：收藏價值門檻與大地紫票／橙票報酬
+  - 釣場地圖（點一下放大）、未來 10 個出現時段、平均休眠時長與 7 天內的出現率
+  - 物品說明（水族箱、魚拓）與遊戲內釣魚指南
 - **魚類圖鑑**：依大區域 → 地區 → 釣場列出所有魚（釣魚／刺魚／出海垂釣），可勾選進度、整個釣場一鍵標記
 - **天氣預報**：所有地區的前一時段、目前與之後 6 個時段天氣，可釘選常用地區
 - **天氣條件搜尋**：指定地區、天氣、前一時段天氣與艾歐澤亞時間範圍，列出接下來符合的時段
 - 時段計算使用遊戲的天氣演算法；以魚糕（fish.ffmomola.com）顯示的時間表逐秒比對過（`npm test`）
+- 魚糕的咬鉤時間、脫鉤統計與玩家攻略是它自己收集的資料，沒有開放授權的來源，因此不提供
 
 ## 開發
 
@@ -63,7 +70,8 @@ npm test           # 合建計算引擎、釣魚時段引擎檢查（使用真�
 ## 更新遊戲資料
 
 - 遊戲資料取自 [thewakingsands/ffxiv-datamining-tc](https://github.com/thewakingsands/ffxiv-datamining-tc)（台服客戶端解包 CSV）
-- 釣魚條件（時間、天氣、釣餌、竿型、提鉤…）遊戲資料裡沒有，取自 [FFX|V Fish Tracker App](https://github.com/icykoneko/ff14-fish-tracker-app)（MIT，授權文字見 `public/data/LICENSE-fish-tracker.txt`）；只保留台服已實裝的魚，名稱一律使用台服資料
+- 釣魚條件（時間、天氣、推薦釣法…）遊戲資料裡沒有，取自 [FFX|V Fish Tracker App](https://github.com/icykoneko/ff14-fish-tracker-app)（MIT，授權文字見 `public/data/LICENSE-fish-tracker.txt`）；只保留台服已實裝的魚，名稱一律使用台服資料
+- 各釣場可用的釣餌、竿型、提鉤、最低獲得力、出海垂釣時段與物品實裝版本取自 [FFXIV Teamcraft](https://github.com/ffxiv-teamcraft/ffxiv-teamcraft)（MIT，授權文字見 `public/data/LICENSE-teamcraft.txt`），用來補上 Fish Tracker 沒收錄的普通魚與出海垂釣魚
 
 改版後執行：
 
@@ -79,7 +87,7 @@ npm run data       # 下載資料到 data-raw/，並產生 public/data/ 下的 J
 scripts/
   fetch-data.mjs             下載解包 CSV 與 Fish Tracker 資料
   build-company-craft.mjs    CSV → 前端 JSON（專案、配方樹、物品來源）
-  build-fishing.mjs          CSV + Fish Tracker → fishing.json（魚、釣場、地區天氣機率）與 fishing-text.json（釣魚指南）
+  build-fishing.mjs          CSV + Fish Tracker + Teamcraft → fishing.json（魚、釣法、釣場、地區天氣機率、收藏品）與 fishing-text.json（物品說明、釣魚指南）
   lib/sheet.mjs              解包 CSV 讀取
   test/calc.check.ts         合建計算引擎檢查
   test/fishing.check.ts      釣魚時段引擎檢查

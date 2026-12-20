@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FishIndex } from './useFishingData';
-import { fishStatus, type FishStatus } from './windows';
+import { averageDowntime, fishStatus, type FishStatus } from './windows';
 import type { Fish } from './types';
 
 /** 目前時間，每 interval 毫秒更新一次（對齊整秒，倒數才不會跳秒） */
@@ -25,6 +25,16 @@ export function useNow(interval = 1000): number {
     };
   }, [interval]);
   return now;
+}
+
+/** 平均休眠時長（快取一小時，變化很慢） */
+const downtimeCache = new Map<number, { until: number; value: number | undefined }>();
+export function downtimeOf(f: Fish, rates: [number, number][] | undefined, now: number): number | undefined {
+  const hit = downtimeCache.get(f.id);
+  if (hit && now < hit.until) return hit.value;
+  const value = averageDowntime(f, rates, now);
+  downtimeCache.set(f.id, { until: now + 3_600_000, value });
+  return value;
 }
 
 /**

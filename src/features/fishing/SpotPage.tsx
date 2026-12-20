@@ -38,16 +38,24 @@ export function SpotPage({ data, index, spotId, state, toggleCaught, setCaughtMa
 
   const fish = useMemo(() => (spot ? spot.f.map((id) => index.fishById.get(id)).filter((f): f is Fish => !!f) : []), [spot, index]);
 
-  // 釣這裡的魚會用到的釣餌（推薦釣法的第一步），依使用次數排序
+  // 在這個釣場用得到的釣餌（不含以小釣大的魚），依能釣到的魚種數排序
   const baits = useMemo(() => {
-    const count = new Map<number, number>();
+    const users = new Map<number, Set<number>>();
+    const add = (bait: number, fishId: number) => {
+      if (index.fishById.has(bait)) return;
+      if (!users.has(bait)) users.set(bait, new Set());
+      users.get(bait)!.add(fishId);
+    };
     for (const f of fish) {
-      const first = f.b?.[0];
-      if (first === undefined) continue;
-      for (const id of Array.isArray(first) ? first : [first]) count.set(id, (count.get(id) ?? 0) + 1);
+      for (const m of f.m ?? []) if (m[0] === spotId) add(m[1], f.id);
+      // 沒有這個釣場的釣法紀錄時，退回推薦釣法的第一步
+      if (!f.m?.some((m) => m[0] === spotId)) {
+        const first = f.b?.[0];
+        if (first !== undefined) for (const id of Array.isArray(first) ? first : [first]) add(id, f.id);
+      }
     }
-    return [...count].sort((a, b) => b[1] - a[1] || a[0] - b[0]);
-  }, [fish]);
+    return [...users].map(([id, s]) => [id, s.size] as const).sort((a, b) => b[1] - a[1] || a[0] - b[0]);
+  }, [fish, index, spotId]);
 
   // 同地區的其他釣場（同類型：一般釣魚或刺魚）
   const siblings = useMemo(
@@ -139,14 +147,14 @@ export function SpotPage({ data, index, spotId, state, toggleCaught, setCaughtMa
           {baits.length > 0 && (
             <div className="fx-spot-baits">
               <h2 className="fx-spot-sub" id="fx-spot-baits">
-                需要的釣餌 <span className="pane-count">依推薦釣法統計，點名稱可複製</span>
+                可用的釣餌 <span className="pane-count">數字為可直接釣到的魚種數，點名稱可複製</span>
               </h2>
               <ul className="fx-bait-list" aria-labelledby="fx-spot-baits">
                 {baits.map(([id, n]) => (
                   <li key={id} className="fx-bait-chip">
                     <GameIcon icon={data.items[id]?.i ?? 0} size={28} label={data.items[id]?.n} />
                     <CopyName name={data.items[id]?.n ?? `#${id}`} />
-                    <span className="fx-times" title={`${n} 種魚使用`}>
+                    <span className="fx-times" title={`可直接釣到 ${n} 種魚`}>
                       × {n}
                     </span>
                   </li>

@@ -122,6 +122,15 @@ export function fishStatus(f: Fish, rates: [number, number][] | undefined, now: 
   return { open, window: w1, next: open ? w2 : undefined, validUntil: open ? w1.end : w1.start };
 }
 
+/** 平均休眠時長：接下來 count 個出現時段之間的平均間隔（毫秒）；沒有限制或時段不足時為 undefined */
+export function averageDowntime(f: Fish, rates: [number, number][] | undefined, from: number, count = 12): number | undefined {
+  const ws = findWindows(f, rates, from, count);
+  if (ws.length < 2) return undefined;
+  let total = 0;
+  for (let i = 0; i + 1 < ws.length; i++) total += ws[i + 1].start - ws[i].end;
+  return total / (ws.length - 1);
+}
+
 /** 從 from 起 days 天內，可釣時間占比與出現次數 */
 export function availability(f: Fish, rates: [number, number][] | undefined, from: number, days: number) {
   if (!isConditional(f)) return { ratio: 1, count: Infinity };

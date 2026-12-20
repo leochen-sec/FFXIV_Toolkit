@@ -1,4 +1,4 @@
-import { Check, ExternalLink, MapPin, Pin, PinOff, X } from 'lucide-react';
+import { Check, ExternalLink, MapPin, Pin, PinOff, PlayCircle, X } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { CopyName, GameIcon } from '../../components/ui';
@@ -14,11 +14,13 @@ import {
   formatDuration,
   formatEtRange,
   formatPatch,
+  oceanTimeText,
 } from './format';
 import { useNow } from './hooks';
 import { BaitChain, FishIcon, FishTags, StatusText, TugBadge, WeatherIcons } from './parts';
+import { spotHash } from './route';
 import { SpotMap } from './SpotMap';
-import type { Fish, FishingData, Spot, Zone } from './types';
+import type { Fish, FishingData, Method, Spot, Zone } from './types';
 import { useFishText, type FishIndex } from './useFishingData';
 import { availability, findWindows, isConditional, type FishStatus } from './windows';
 
@@ -89,11 +91,17 @@ export function FishDetail({ data, index, fish, caught, pinned, toggleCaught, to
   const schedule = useMemo(() => {
     if (!isConditional(fish)) return undefined;
     const from = minute * 60_000;
+    const windows = findWindows(fish, rates, from, 10);
+    let gap = 0;
+    for (let i = 0; i + 1 < windows.length; i++) gap += windows[i + 1].start - windows[i].end;
     return {
-      windows: findWindows(fish, rates, from, 10),
+      windows,
       week: availability(fish, rates, from, 7),
+      /** 平均休眠時長 */
+      downtime: windows.length > 1 ? gap / (windows.length - 1) : undefined,
     };
   }, [fish, rates, minute]);
+  const ocean = index.isOcean(fish);
 
   return createPortal(
     <>
@@ -140,14 +148,14 @@ export function FishDetail({ data, index, fish, caught, pinned, toggleCaught, to
           </button>
         </div>
 
-        {!index.isOcean(fish) && fish.k && (
+        {!ocean && fish.k && (
           <section className="fx-detail-status" aria-label="目前狀態">
             <StatusText st={st} now={now} fish={fish} />
           </section>
         )}
 
-        <Section title="釣法">
-          {fish.k ? (
+        <Section title="釣法" aside={fish.k ? undefined : '依玩家回報整理（Teamcraft）'}>
+          {fish.b || fish.gig ? (
             <>
               <div className="fx-bait-full">
                 <BaitChain data={data} fish={fish} fishById={index.fishById} size={32} names />
@@ -189,6 +197,17 @@ export function FishDetail({ data, index, fish, caught, pinned, toggleCaught, to
                     可無視時間條件
                   </Fact>
                 )}
+                {fish.mg && <Fact label="最低獲得力">{fish.mg}</Fact>}
+                {ocean && <Fact label="出海垂釣時段">{oceanTimeText(fish.ot)}</Fact>}
+                {fish.vid && (
+                  <Fact label="攻略影片">
+                    <a className="fx-inline-link" href={fish.vid} target="_blank" rel="noreferrer">
+                      <PlayCircle size={15} aria-hidden="true" />
+                      觀看影片
+                      <ExternalLink size={12} aria-hidden="true" />
+                    </a>
+                  </Fact>
+                )}
               </dl>
               {fish.pr && (
                 <div className="fx-intuition">
@@ -214,11 +233,47 @@ export function FishDetail({ data, index, fish, caught, pinned, toggleCaught, to
               )}
             </>
           ) : (
-            <p className="muted">
-              {index.isOcean(fish) ? '出海垂釣的魚，依航線與時段出現。' : '沒有特殊條件的魚，釣法資料尚未收錄。'}
-            </p>
+            <p className="muted">釣法資料尚未收錄。</p>
           )}
         </Section>
+
+        {fish.m && fish.m.length > 0 && (
+          <Section title="所有釣法" aside={`已知 ${fish.m.length} 種組合 · 依玩家回報整理（Teamcraft）`}>
+            <MethodTable data={data} methods={fish.m} fishById={index.fishById} />
+          </Section>
+        )}
+
+        {fish.cv && (
+          <Section title="收藏品">
+            <table className="fx-table">
+              <thead>
+                <tr>
+                  <th scope="col">收藏價值</th>
+                  <th scope="col">報酬</th>
+                </tr>
+              </thead>
+              <tbody>
+                {fish.cv.map((value, i) => (
+                  <tr key={i}>
+                    <td>
+                      {['低', '中', '高'][i]}：{value} 以上
+                    </td>
+                    <td>
+                      {fish.cr ? (
+                        <span className="fx-reward">
+                          <GameIcon icon={data.items[fish.cr[0]]?.i ?? 0} size={20} label={data.items[fish.cr[0]]?.n} />
+                          {data.items[fish.cr[0]]?.n} × {fish.cr[i + 1]}
+                        </span>
+                      ) : (
+                        <span className="muted">—</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Section>
+        )}
 
         {isConditional(fish) && (
           <Section title="出現條件">
@@ -242,9 +297,9 @@ export function FishDetail({ data, index, fish, caught, pinned, toggleCaught, to
               {fish.s.slice(1).map((sid) => {
                 const s = data.spots[sid];
                 return (
-                  <span key={sid} className="badge">
+                  <a key={sid} className="badge badge-btn" href={spotHash(sid)} target="_blank" rel="noopener" title="在新分頁開啟釣場資訊">
                     {s.n}（{data.zones[s.z].n}）
-                  </span>
+                  </a>
                 );
               })}
             </div>
@@ -252,7 +307,16 @@ export function FishDetail({ data, index, fish, caught, pinned, toggleCaught, to
         </Section>
 
         {schedule && (
-          <Section title="時間表" aside={schedule.week.count > 0 ? `未來 7 天出現 ${schedule.week.count} 次 · 可釣 ${(schedule.week.ratio * 100).toFixed(1)}% 的時間` : undefined}>
+          <Section
+            title="時間表"
+            aside={[
+              schedule.downtime !== undefined && `平均休眠 ${formatDuration(schedule.downtime)}`,
+              schedule.week.count > 0 && `未來 7 天出現 ${schedule.week.count} 次`,
+              schedule.week.count > 0 && `可釣 ${(schedule.week.ratio * 100).toFixed(1)}% 的時間`,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          >
             {schedule.windows.length ? (
               <table className="fx-table">
                 <thead>
@@ -285,13 +349,26 @@ export function FishDetail({ data, index, fish, caught, pinned, toggleCaught, to
           </Section>
         )}
 
-        <Section title="釣魚指南">
+        <Section title="資料">
           {text === undefined ? (
             <p className="muted">載入中…</p>
           ) : text === null ? (
             <p className="muted">說明載入失敗</p>
-          ) : text ? (
-            <p className="fx-guide">{text}</p>
+          ) : text.guide || text.desc ? (
+            <div className="fx-texts">
+              {text.desc && (
+                <div>
+                  <h4>物品說明</h4>
+                  <p className="fx-guide">{text.desc}</p>
+                </div>
+              )}
+              {text.guide && (
+                <div>
+                  <h4>釣魚指南</h4>
+                  <p className="fx-guide">{text.guide}</p>
+                </div>
+              )}
+            </div>
           ) : (
             <p className="muted">沒有說明文字</p>
           )}
@@ -320,6 +397,63 @@ function Section({ title, aside, children }: { title: string; aside?: string; ch
       </h3>
       {children}
     </section>
+  );
+}
+
+/** 所有已知的釣法，依釣場分組 */
+function MethodTable({ data, methods, fishById }: { data: FishingData; methods: Method[]; fishById: Map<number, Fish> }) {
+  const bySpot = new Map<number, Method[]>();
+  for (const m of methods) {
+    if (!bySpot.has(m[0])) bySpot.set(m[0], []);
+    bySpot.get(m[0])!.push(m);
+  }
+  const multi = bySpot.size > 1;
+  return (
+    <table className="fx-table fx-methods">
+      <thead>
+        <tr>
+          <th scope="col">釣餌</th>
+          <th scope="col">竿型</th>
+          <th scope="col">提鉤</th>
+          <th scope="col">獲得力</th>
+        </tr>
+      </thead>
+      {[...bySpot].map(([sid, list]) => {
+        const s = data.spots[sid];
+        return (
+          <tbody key={sid}>
+            {multi && (
+              <tr className="fx-methods-spot">
+                <th colSpan={4} scope="colgroup">
+                  <a href={spotHash(sid)} target="_blank" rel="noopener" title="在新分頁開啟釣場資訊">
+                    {s.n}
+                    <span className="muted">（{data.zones[s.z].n}）</span>
+                  </a>
+                </th>
+              </tr>
+            )}
+            {list.map((m) => {
+              const bait = data.items[m[1]];
+              return (
+                <tr key={m.join(',')}>
+                  <td>
+                    <span className="fx-method-bait">
+                      <GameIcon icon={bait?.i ?? 0} size={24} label={bait?.n} />
+                      <span>{bait?.n ?? `#${m[1]}`}</span>
+                      {fishById.has(m[1]) && <span className="badge">以小釣大</span>}
+                      {m[4] === 1 && <span className="badge">釣組</span>}
+                    </span>
+                  </td>
+                  <td>{m[2] ? <TugBadge tug={m[2]} /> : <span className="muted">—</span>}</td>
+                  <td>{m[3] ? HOOK_LABEL[m[3]] : <span className="muted">—</span>}</td>
+                  <td>{m[5] > 0 ? m[5] : <span className="muted">—</span>}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        );
+      })}
+    </table>
   );
 }
 

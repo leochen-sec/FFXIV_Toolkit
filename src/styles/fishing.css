@@ -1394,6 +1394,69 @@ a.fx-row-spot:hover .fx-spot-ext {
   color: var(--text-2);
 }
 
+/* ---------- 平均休眠、所有釣法、收藏品、說明 ---------- */
+.status-downtime {
+  display: block;
+  margin-top: 1px;
+  font-size: 12px;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+.fx-inline-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--crystal);
+  text-decoration: none;
+}
+.fx-inline-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+a.badge {
+  text-decoration: none;
+}
+.fx-methods td {
+  vertical-align: middle;
+}
+.fx-method-bait {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.fx-methods-spot th {
+  padding-top: var(--sp-3);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text);
+}
+.fx-methods-spot a {
+  color: inherit;
+  text-decoration: none;
+}
+.fx-methods-spot a:hover {
+  color: var(--gold-strong);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.fx-reward {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.fx-texts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.fx-texts h4 {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-3);
+}
+
 /* ---------- 響應式 ---------- */
 @media (max-width: 1279px) {
   .fx-row.no-spot {

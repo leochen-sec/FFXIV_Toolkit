@@ -7,10 +7,10 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types scripts/test/calc.check.ts",
+    "test": "node --experimental-strip-types scripts/test/calc.check.ts && node --experimental-strip-types scripts/test/fishing.check.ts",
     "preview": "vite preview",
     "data:fetch": "node scripts/fetch-data.mjs",
-    "data:build": "node scripts/build-company-craft.mjs",
+    "data:build": "node scripts/build-company-craft.mjs && node scripts/build-fishing.mjs",
     "data": "npm run data:fetch && npm run data:build"
   },
   "dependencies": {

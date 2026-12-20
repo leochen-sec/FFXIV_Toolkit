@@ -1,6 +1,6 @@
 # FF14 工具箱
 
-FINAL FANTASY XIV 輔助工具集（繁體中文／台服資料）。第一個工具是 **公會合建計算機**。
+FINAL FANTASY XIV 輔助工具集（繁體中文／台服資料）：**公會合建計算機**、**釣魚時鐘**。
 
 **線上使用：<https://leochen-sec.github.io/FFXIV_Toolkit/>**
 
@@ -30,13 +30,27 @@ FINAL FANTASY XIV 輔助工具集（繁體中文／台服資料）。第一個�
 - 進度、持有數量等狀態自動存在瀏覽器（localStorage）；關閉頁面前會立即存檔，同時開多個分頁會自動同步
 - 深色／淺色主題（預設跟隨系統），支援手機、平板、桌機版面
 
+## 釣魚時鐘
+
+網址 `#/fishing`。收錄台服已實裝（目前到 7.3）的 1658 種魚，其中 1088 種有時間、天氣、釣餌等條件資料。
+
+- **釣魚時鐘**：限時魚依「可釣中（先結束的在前）→ 即將出現」排序，每秒倒數剩餘／等待時間
+  - 範圍：限時魚（有時間或天氣條件）、魚王、收藏品；可依版本（2.x–7.x）篩選、搜尋魚名／釣場／地區
+  - 每列顯示：出現條件（艾歐澤亞時間、前一時段天氣 → 天氣）、釣場與座標、推薦釣法（釣餌 → 以小釣大 → 竿型與提鉤）
+  - 可勾選「已釣到」、釘選常看的魚到最上方
+- **魚的詳細資料**（`#/fishing/clock/物品ID`，可直接分享連結）：釣法、竿型、提鉤、誘餌、釣組、傳承錄、魚眼、漁師之識（需先釣到的魚與數量、目前狀態）、釣場地圖（點一下放大）、未來 10 個出現時段與 7 天內的出現率、遊戲內釣魚指南
+- **魚類圖鑑**：依大區域 → 地區 → 釣場列出所有魚（釣魚／刺魚／出海垂釣），可勾選進度、整個釣場一鍵標記
+- **天氣預報**：所有地區的前一時段、目前與之後 6 個時段天氣，可釘選常用地區
+- **天氣條件搜尋**：指定地區、天氣、前一時段天氣與艾歐澤亞時間範圍，列出接下來符合的時段
+- 時段計算使用遊戲的天氣演算法；以魚糕（fish.ffmomola.com）顯示的時間表逐秒比對過（`npm test`）
+
 ## 開發
 
 ```bash
 npm install
 npm run dev        # http://localhost:5173
 npm run build      # 輸出到 dist/
-npm test           # 計算引擎不變量檢查（使用真實資料）
+npm test           # 合建計算引擎、釣魚時段引擎檢查（使用真實資料）
 ```
 
 ## 部署
@@ -46,10 +60,13 @@ npm test           # 計算引擎不變量檢查（使用真實資料）
 
 ## 更新遊戲資料
 
-資料取自 [thewakingsands/ffxiv-datamining-tc](https://github.com/thewakingsands/ffxiv-datamining-tc)（台服客戶端解包 CSV）。改版後執行：
+- 遊戲資料取自 [thewakingsands/ffxiv-datamining-tc](https://github.com/thewakingsands/ffxiv-datamining-tc)（台服客戶端解包 CSV）
+- 釣魚條件（時間、天氣、釣餌、竿型、提鉤…）遊戲資料裡沒有，取自 [FFX|V Fish Tracker App](https://github.com/icykoneko/ff14-fish-tracker-app)（MIT，授權文字見 `public/data/LICENSE-fish-tracker.txt`）；只保留台服已實裝的魚，名稱一律使用台服資料
+
+改版後執行：
 
 ```bash
-npm run data       # 下載 CSV 到 data-raw/tc，並產生 public/data/company-craft.json
+npm run data       # 下載資料到 data-raw/，並產生 public/data/ 下的 JSON
 ```
 
 也可以分開執行 `npm run data:fetch`、`npm run data:build`。
@@ -58,10 +75,13 @@ npm run data       # 下載 CSV 到 data-raw/tc，並產生 public/data/company-
 
 ```
 scripts/
-  fetch-data.mjs             下載解包 CSV
+  fetch-data.mjs             下載解包 CSV 與 Fish Tracker 資料
   build-company-craft.mjs    CSV → 前端 JSON（專案、配方樹、物品來源）
-  test/calc.check.ts         計算引擎檢查
-public/data/company-craft.json
+  build-fishing.mjs          CSV + Fish Tracker → fishing.json（魚、釣場、地區天氣機率）與 fishing-text.json（釣魚指南）
+  lib/sheet.mjs              解包 CSV 讀取
+  test/calc.check.ts         合建計算引擎檢查
+  test/fishing.check.ts      釣魚時段引擎檢查
+public/data/
 src/
   App.tsx                    外框、工具導覽、主題
   components/ui.tsx          共用元件（圖示、步進器、分段控制…）
@@ -69,9 +89,13 @@ src/
     calc.ts                  需求展開（拓撲排序、產量進位、持有扣除）
     Catalog.tsx / PlanPane.tsx / ResultsPane.tsx
     share.ts                 分享連結編碼
+  features/fishing/
+    eorzea.ts                艾歐澤亞時間、天氣演算法
+    windows.ts               魚的出現時段（時間 × 天氣 × 前一時段天氣）
+    FishClock.tsx / FishDetail.tsx / FishLog.tsx / WeatherView.tsx
   styles/tokens.css          設計 tokens（深色／淺色）
 ```
 
-物品圖示來自 [XIVAPI](https://v2.xivapi.com)。點物品名稱可直接複製名稱（方便貼到市場板或其他工具搜尋）。
+物品圖示與地圖來自 [XIVAPI](https://v2.xivapi.com)。點物品名稱可直接複製名稱（方便貼到市場板或其他工具搜尋）。
 
 FINAL FANTASY XIV © SQUARE ENIX CO., LTD. 本工具為玩家自製，與官方無關。

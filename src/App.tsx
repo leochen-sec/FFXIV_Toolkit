@@ -1,8 +1,10 @@
-import { Hammer, Moon, Sparkles, Sun } from 'lucide-react';
+import { Fish, Hammer, Moon, Sun } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import CompanyCraftPage from './features/company-craft/CompanyCraftPage';
 import { STORAGE_KEY as COMPANY_CRAFT_STORAGE_KEY } from './features/company-craft/state';
+import FishingPage from './features/fishing/FishingPage';
+import { STORAGE_KEY as FISHING_STORAGE_KEY } from './features/fishing/state';
 
 type Theme = 'dark' | 'light';
 
@@ -37,17 +39,60 @@ function useTheme() {
   return [theme, setTheme] as const;
 }
 
-const TOOLS = [
-  { id: 'company-craft', label: '公會合建', icon: Hammer, ready: true },
-  { id: 'more', label: '更多工具', icon: Sparkles, ready: false },
+type ToolId = 'company-craft' | 'fishing';
+
+const TOOLS: { id: ToolId; label: string; icon: typeof Hammer; hash: string; title: string }[] = [
+  { id: 'company-craft', label: '公會合建', icon: Hammer, hash: '#/craft', title: '公會合建計算機' },
+  { id: 'fishing', label: '釣魚', icon: Fish, hash: '#/fishing', title: '釣魚時鐘' },
 ];
+
+const LAST_TOOL_KEY = 'ff14tool.lastTool';
+
+/** 網址 #/fishing… → 釣魚；其他（含公會合建的分享連結 #plan=…）→ 公會合建。沒有網址時開啟上次使用的工具 */
+function toolFromHash(hash: string): ToolId {
+  if (hash.startsWith('#/fishing')) return 'fishing';
+  if (hash && hash !== '#') return 'company-craft';
+  try {
+    return localStorage.getItem(LAST_TOOL_KEY) === 'fishing' ? 'fishing' : 'company-craft';
+  } catch {
+    return 'company-craft';
+  }
+}
+
+function useTool() {
+  const [tool, setTool] = useState<ToolId>(() => toolFromHash(window.location.hash));
+  useEffect(() => {
+    const on = () => setTool(toolFromHash(window.location.hash));
+    window.addEventListener('hashchange', on);
+    return () => window.removeEventListener('hashchange', on);
+  }, []);
+  useEffect(() => {
+    try {
+      localStorage.setItem(LAST_TOOL_KEY, tool);
+    } catch {
+      /* ignore */
+    }
+    // 公會合建沒有自己設定標題，切換回來時還原
+    if (tool === 'company-craft') document.title = '公會合建計算機 · FF14 工具箱';
+  }, [tool]);
+  return tool;
+}
 
 export default function App() {
   const [theme, setTheme] = useTheme();
+  const tool = useTool();
 
   return (
-    <div className="app">
-      <a className="skip-link" href="#main">
+    <div className="app" data-tool={tool}>
+      <a
+        className="skip-link"
+        href="#main"
+        onClick={(e) => {
+          // 網址的 hash 用來切換工具，跳到主要內容改用聚焦，不要改網址
+          e.preventDefault();
+          document.getElementById('main')?.focus();
+        }}
+      >
         跳到主要內容
       </a>
       <header className="app-header">
@@ -70,18 +115,10 @@ export default function App() {
 
         <nav className="tool-nav" aria-label="工具">
           {TOOLS.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              className="tool-tab"
-              aria-current={t.ready ? 'page' : undefined}
-              disabled={!t.ready}
-              title={t.ready ? undefined : '即將推出'}
-            >
+            <a key={t.id} href={t.hash} className="tool-tab" aria-current={tool === t.id ? 'page' : undefined} title={t.title}>
               <t.icon size={16} aria-hidden="true" />
               <span>{t.label}</span>
-              {!t.ready && <span className="soon">即將推出</span>}
-            </button>
+            </a>
           ))}
         </nav>
 
@@ -96,19 +133,36 @@ export default function App() {
         </button>
       </header>
 
-      <main id="main" className="app-main">
-        <ErrorBoundary
-          resetLabel="清除合建資料"
-          onReset={() => {
-            try {
-              localStorage.removeItem(COMPANY_CRAFT_STORAGE_KEY);
-            } catch {
-              /* ignore */
-            }
-          }}
-        >
-          <CompanyCraftPage />
-        </ErrorBoundary>
+      <main id="main" className="app-main" tabIndex={-1}>
+        {tool === 'company-craft' ? (
+          <ErrorBoundary
+            key="company-craft"
+            resetLabel="清除合建資料"
+            onReset={() => {
+              try {
+                localStorage.removeItem(COMPANY_CRAFT_STORAGE_KEY);
+              } catch {
+                /* ignore */
+              }
+            }}
+          >
+            <CompanyCraftPage />
+          </ErrorBoundary>
+        ) : (
+          <ErrorBoundary
+            key="fishing"
+            resetLabel="清除釣魚資料"
+            onReset={() => {
+              try {
+                localStorage.removeItem(FISHING_STORAGE_KEY);
+              } catch {
+                /* ignore */
+              }
+            }}
+          >
+            <FishingPage />
+          </ErrorBoundary>
+        )}
       </main>
     </div>
   );

@@ -1,43 +1,12 @@
 // 把台服解包 CSV 整理成前端使用的公會合建資料 JSON
 // 用法：node scripts/build-company-craft.mjs [CSV 資料夾] [輸出檔]
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
-import { parse } from 'csv-parse/sync';
+import { writeFile, mkdir } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
+import { int, readSource, sheetReader } from './lib/sheet.mjs';
 
 const SRC = resolve(process.argv[2] ?? 'data-raw/tc');
 const OUT = resolve(process.argv[3] ?? 'public/data/company-craft.json');
-
-/** 讀取 SaintCoinach 三行表頭格式的 CSV，回傳 Map<rowKey, (fieldName)=>string> */
-async function sheet(name, { optional = false } = {}) {
-  const file = join(SRC, `${name}.csv`);
-  if (!existsSync(file)) {
-    if (optional) return { rows: [], get: () => undefined };
-    throw new Error(`缺少 ${file}，請先執行 npm run data:fetch`);
-  }
-  const text = await readFile(file, 'utf8');
-  const records = parse(text, { bom: true, relax_column_count: true });
-  const header = records[1]; // 第二行是欄位名稱
-  const col = new Map();
-  header.forEach((h, i) => {
-    if (h && !col.has(h)) col.set(h, i);
-  });
-  const rows = records.slice(3).map((r) => ({
-    key: r[0],
-    f(field) {
-      const i = col.get(field);
-      if (i === undefined) throw new Error(`${name} 沒有欄位 ${field}`);
-      return r[i];
-    },
-  }));
-  const byKey = new Map(rows.map((r) => [r.key, r]));
-  return { rows, get: (k) => byKey.get(String(k)) };
-}
-
-const int = (v) => {
-  const n = Number.parseInt(v, 10);
-  return Number.isFinite(n) ? n : 0;
-};
+const sheet = sheetReader(SRC);
 
 const [
   Item, ItemUICategory, Recipe, RecipeLevelTable, SecretRecipeBook, CraftType,
@@ -196,9 +165,7 @@ for (const id of [...seen].sort((a, b) => a - b)) {
 }
 
 const jobs = CraftType.rows.map((r) => r.f('Name'));
-const source = existsSync(join(SRC, '_source.json'))
-  ? JSON.parse(await readFile(join(SRC, '_source.json'), 'utf8'))
-  : {};
+const source = await readSource(SRC);
 
 const data = {
   meta: { ...source, builtAt: new Date().toISOString() },

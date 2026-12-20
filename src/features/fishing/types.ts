@@ -1,0 +1,98 @@
+/** public/data/fishing.json（scripts/build-fishing.mjs 產生） */
+export interface FishingData {
+  meta: { tc: SourceInfo; tracker: SourceInfo; builtAt: string };
+  fish: Fish[];
+  /** 釣場；刺魚釣場的 ID 從 100000 起 */
+  spots: Record<string, Spot>;
+  /** 地區（TerritoryType） */
+  zones: Record<string, Zone>;
+  weathers: Record<string, Named>;
+  /** 魚、釣餌、傳承錄的名稱與圖示 */
+  items: Record<string, Named>;
+}
+
+export interface SourceInfo {
+  repo?: string;
+  commit?: string;
+  date?: string;
+}
+
+export interface Named {
+  n: string;
+  i: number;
+}
+
+export type Tug = 1 | 2 | 3;
+
+export interface Fish {
+  /** 物品 ID */
+  id: number;
+  /** 出現的釣場，第一個是主要釣場 */
+  s: number[];
+  /** 實裝版本（只有資料片時為整數） */
+  v: number;
+  /** 採集等級與星數 */
+  lv?: [number, number];
+  /** 艾歐澤亞時間 [開始, 結束)（小時，可跨午夜）；沒有表示全天 */
+  t?: [number, number];
+  /** 需要的天氣 */
+  w?: number[];
+  /** 需要的前一時段天氣 */
+  pw?: number[];
+  /** 推薦釣法：第一個是釣餌，之後是以小釣大用的魚；陣列表示這一步有多種選擇 */
+  b?: (number | number[])[];
+  /** 漁師之識：需要先釣到的魚與數量 */
+  pr?: [number, number][];
+  /** 漁師之識持續秒數 */
+  it?: number;
+  /** 魚王／傳說魚 */
+  big?: 1;
+  /** 可用魚眼無視時間條件 */
+  eye?: 1;
+  /** 需要釣組 */
+  snag?: 1;
+  /** 收藏品 */
+  col?: 1;
+  /** 提鉤：p 精準、P 強力 */
+  h?: 'p' | 'P';
+  /** 竿型：1 輕(!)、2 中(!!)、3 重(!!!) */
+  tug?: Tug;
+  /** 刺魚魚影大小 */
+  gig?: 's' | 'n' | 'l' | '?';
+  /** 誘餌：a 雄心之餌、m 謙遜之餌 */
+  lure?: 'a' | 'm';
+  /** 需要的傳承錄（物品 ID） */
+  fk?: number;
+  /** 有 Fish Tracker 的條件資料 */
+  k?: 1;
+}
+
+export interface Spot {
+  n: string;
+  /** 地區 ID */
+  z: number;
+  lv: number;
+  /** 這個釣場的魚 */
+  f: number[];
+  /** 地圖座標 */
+  x?: number;
+  y?: number;
+  /** 刺魚釣場 */
+  sp?: 1;
+}
+
+export interface Zone {
+  n: string;
+  /** 大區域名稱（拉諾西亞…）；出海垂釣固定為「出海垂釣」 */
+  r: string;
+  /** 資料片：0 = 2.x … 5 = 7.x */
+  ex: number;
+  /** 出海垂釣 */
+  o?: 1;
+  /** 地圖 ID（例：s1t1/01） */
+  m?: string;
+  /** 地圖縮放 */
+  sf?: number;
+  /** 天氣機率 [天氣 ID, 累計上限]，依序比對 */
+  w?: [number, number][];
+}

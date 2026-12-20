@@ -73,6 +73,7 @@
   color: var(--text-2);
   font-weight: 500;
   font-size: var(--fs-md);
+  white-space: nowrap;
   transition: background var(--dur) var(--ease-out), color var(--dur) var(--ease-out);
 }
 .tool-tab:hover:not(:disabled) {

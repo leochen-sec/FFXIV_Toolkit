@@ -148,7 +148,6 @@
 .fx-chip-weather {
   padding-left: 6px;
 }
-.fx-select select,
 .fx-input {
   height: 40px;
   padding: 0 10px;
@@ -159,7 +158,6 @@
   color: var(--text);
   cursor: pointer;
 }
-.fx-select select:focus-visible,
 .fx-input:focus-visible {
   outline: none;
   border-color: var(--gold-line);
@@ -770,12 +768,6 @@
   border-color: var(--border);
 }
 
-/* ---------- 天氣 ---------- */
-.fx-weather {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-4);
-}
 .fx-card {
   padding: var(--sp-4);
   border-radius: var(--r-lg);
@@ -794,143 +786,6 @@
   font-family: var(--font-serif);
   font-size: var(--fs-lg);
   font-weight: 700;
-}
-.fx-forecast-scroll {
-  overflow-x: auto;
-  margin: 0 calc(var(--sp-4) * -1);
-  padding: 0 var(--sp-4);
-}
-.fx-forecast {
-  width: 100%;
-  min-width: 860px;
-  border-collapse: separate;
-  border-spacing: 0;
-  font-size: var(--fs-sm);
-}
-.fx-forecast th,
-.fx-forecast td {
-  padding: 6px 8px;
-  border-bottom: 1px solid var(--border);
-  text-align: left;
-}
-.fx-forecast thead th {
-  position: sticky;
-  top: 0;
-  vertical-align: bottom;
-  font-weight: 500;
-  background: var(--surface);
-}
-.fx-forecast-zone {
-  position: sticky;
-  left: 0;
-  z-index: 1;
-  min-width: 170px;
-  background: var(--surface);
-}
-tbody .fx-forecast-zone {
-  font-weight: 500;
-}
-tbody .fx-forecast-zone > * {
-  vertical-align: middle;
-}
-.fx-forecast-lt,
-.fx-forecast-et,
-.fx-forecast-left {
-  display: block;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.fx-forecast-lt {
-  font-weight: 600;
-  color: var(--text);
-}
-.fx-forecast-et,
-.fx-forecast-left {
-  font-size: 11px;
-  color: var(--text-3);
-}
-.fx-forecast .is-now {
-  background: var(--gold-soft);
-}
-.fx-forecast thead .is-now .fx-forecast-lt,
-.fx-forecast-left {
-  color: var(--gold-strong);
-}
-.fx-forecast .is-prev {
-  opacity: 0.6;
-}
-.fx-forecast-cell {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-.fx-forecast-name {
-  white-space: nowrap;
-  font-size: 12px;
-  color: var(--text-2);
-}
-.fx-forecast-region th {
-  padding-top: var(--sp-3);
-  font-family: var(--font-serif);
-  font-size: var(--fs-md);
-  color: var(--gold-strong);
-  background: var(--surface);
-  position: sticky;
-  left: 0;
-}
-.fx-forecast tr.is-pinned th,
-.fx-forecast tr.is-pinned td:not(.is-now) {
-  background: color-mix(in srgb, var(--gold-soft) 45%, var(--surface));
-}
-.fx-star {
-  display: inline-grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  margin-right: 4px;
-  border-radius: var(--r-sm);
-  color: var(--text-3);
-}
-.fx-star:hover {
-  color: var(--gold-strong);
-  background: var(--surface-3);
-}
-.fx-star.is-on {
-  color: var(--gold-strong);
-}
-.fx-star.is-on svg {
-  fill: currentColor;
-}
-.fx-finder {
-  display: grid;
-  grid-template-columns: minmax(180px, 240px) 1fr;
-  gap: var(--sp-3) var(--sp-4);
-  align-items: start;
-}
-.fx-field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.fx-field > label,
-.fx-field-label {
-  font-size: 12px;
-  color: var(--text-3);
-}
-.fx-field-row {
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-.fx-field-row .fx-field-label {
-  width: 100%;
-}
-.fx-finder > .fx-field:first-child {
-  grid-row: span 3;
-}
-.fx-finder-results {
-  margin-top: var(--sp-4);
 }
 
 /* ---------- 列表的釣場連結（新分頁開啟釣場資訊） ---------- */
@@ -2530,6 +2385,564 @@ tr.is-caught .fx-cname-name,
   border-top: 1px solid var(--border);
 }
 
+/* ---------- 天氣計算器（比照魚糕） ---------- */
+.fx-wx {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+.fx-wx-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+}
+.fx-wx-tab {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 var(--sp-3);
+  color: var(--text-3);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: color var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out);
+}
+.fx-wx-tab:hover {
+  color: var(--text);
+}
+.fx-wx-tab[aria-current='page'] {
+  color: var(--gold-strong);
+  border-bottom-color: var(--gold);
+  font-weight: 700;
+}
+.fx-wx-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+.fx-wx-title {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-family: var(--font-serif);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+}
+.fx-wx-title:focus {
+  outline: none;
+}
+.fx-wx-subtitle {
+  font-family: var(--font-serif);
+  font-size: var(--fs-md);
+  font-weight: 700;
+  margin-bottom: var(--sp-2);
+}
+.fx-wx-field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.fx-wx-field > .fx-input {
+  width: 100%;
+}
+.fx-wx-label {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-2);
+}
+.fx-wx-hint {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+.fx-wx-empty {
+  padding: var(--sp-6) var(--sp-3);
+  text-align: center;
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+}
+.fx-seg {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  overflow: hidden;
+}
+.fx-seg-btn {
+  min-height: 32px;
+  padding: 0 14px;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+  background: var(--surface);
+}
+.fx-seg-btn + .fx-seg-btn {
+  border-left: 1px solid var(--border);
+}
+.fx-seg-btn[aria-pressed='true'] {
+  color: var(--on-gold);
+  background: var(--gold);
+  font-weight: 600;
+}
+.fx-wx-groups .fx-chip {
+  border-radius: var(--r-md);
+}
+
+/* 地區天氣預報 */
+.fx-fc-scroll {
+  /* 讓表格內的 sr-only 元素以此為定位基準，不會撐出頁面寬度 */
+  position: relative;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.fx-fc {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 12px;
+}
+.fx-fc th,
+.fx-fc td {
+  border-bottom: 1px solid var(--border);
+}
+.fx-fc thead th {
+  height: 40px;
+  padding: 4px 2px;
+  min-width: 52px;
+  text-align: center;
+  font-weight: 500;
+  color: var(--text-3);
+  background: var(--surface-2);
+  white-space: nowrap;
+}
+.fx-fc-et,
+.fx-fc-lt {
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+.fx-fc-et {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--text);
+}
+.fx-fc-lt {
+  font-size: 11px;
+}
+.fx-fc-zone {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  width: 200px;
+  min-width: 200px;
+  max-width: 200px;
+  padding: 0 12px 0 28px;
+  text-align: left !important;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: 2px 0 4px -2px rgb(0 0 0 / 0.25);
+}
+thead .fx-fc-zone {
+  padding-left: 12px;
+  background: var(--surface-2);
+}
+.fx-fc td {
+  height: 52px;
+  padding: 2px;
+  text-align: center;
+  cursor: default;
+  transition: background var(--dur) var(--ease-out);
+}
+.fx-fc tbody tr:not(.fx-fc-region):hover td,
+.fx-fc tbody tr:not(.fx-fc-region):hover .fx-fc-zone {
+  background: color-mix(in srgb, var(--success) 8%, var(--surface));
+}
+.fx-fc td:hover {
+  background: var(--surface-3) !important;
+}
+.fx-fc .is-prev {
+  opacity: 0.6;
+  border-right: 2px solid var(--border-strong);
+}
+.fx-fc thead th.is-now {
+  color: var(--gold-strong);
+  box-shadow: inset 0 -2px 0 var(--gold);
+}
+.fx-fc thead th.is-now .fx-fc-et {
+  color: var(--gold-strong);
+}
+.fx-fc td.is-now {
+  background: var(--gold-soft);
+}
+.fx-fc-region th {
+  padding: 0;
+  text-align: left;
+  background: var(--surface-sunken);
+}
+.fx-fc-region button {
+  position: sticky;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--gold-strong);
+}
+.fx-fc-region button svg {
+  transition: transform var(--dur) var(--ease-out);
+}
+.fx-fc-region button[aria-expanded='false'] svg {
+  transform: rotate(-90deg);
+}
+.fx-wxb {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  line-height: 1.2;
+}
+.fx-wxb-name {
+  font-size: 11px;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.fx-wxb-sub {
+  font-size: 10px;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+.fx-fc-card {
+  position: fixed;
+  z-index: 70;
+  transform: translate(-50%, -100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 260px;
+  padding: var(--sp-3);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  box-shadow: var(--shadow-pop);
+  font-size: 12px;
+  color: var(--text-2);
+  pointer-events: none;
+  animation: fx-fade-in var(--dur) var(--ease-out);
+}
+.fx-fc-card.is-below {
+  transform: translate(-50%, 0);
+}
+.fx-fc-card-title {
+  font-size: var(--fs-md);
+  color: var(--text);
+}
+.fx-fc-card-seq {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.fx-fc-card-seq .is-cur .fx-wxb-name {
+  color: var(--gold-strong);
+  font-weight: 700;
+}
+.fx-fc-card p {
+  font-variant-numeric: tabular-nums;
+}
+@keyframes fx-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* 地區計算器 */
+.fx-wx-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.fx-hours {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.fx-hour {
+  min-width: 34px;
+  height: 30px;
+  padding: 0 6px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition: background var(--dur) var(--ease-out), color var(--dur) var(--ease-out);
+}
+.fx-hour[aria-pressed='true'] {
+  color: var(--on-gold);
+  background: var(--gold);
+  border-color: var(--gold);
+}
+.fx-link-btn {
+  color: var(--gold-strong);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.fx-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-2);
+  cursor: pointer;
+}
+.fx-switch input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.fx-switch-track {
+  position: relative;
+  width: 36px;
+  height: 20px;
+  border-radius: var(--r-full);
+  background: var(--surface-3);
+  border: 1px solid var(--border-strong);
+  transition: background var(--dur) var(--ease-out);
+}
+.fx-switch-track::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--text-2);
+  transition: transform var(--dur) var(--ease-out), background var(--dur) var(--ease-out);
+}
+.fx-switch input:checked + .fx-switch-track {
+  background: var(--gold);
+  border-color: var(--gold);
+}
+.fx-switch input:checked + .fx-switch-track::after {
+  transform: translateX(16px);
+  background: var(--on-gold);
+}
+.fx-switch input:focus-visible + .fx-switch-track {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.fx-marker {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  max-width: 420px;
+}
+.fx-marker .fx-search {
+  max-width: none;
+  width: 100%;
+}
+.fx-marker-picked {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+.fx-marker-list {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  overflow: hidden;
+}
+.fx-marker-list button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  padding: 2px 10px;
+  text-align: left;
+  font-size: var(--fs-sm);
+}
+.fx-marker-list li + li {
+  border-top: 1px solid var(--border);
+}
+.fx-marker-list button:hover {
+  background: var(--surface-3);
+}
+.fx-wx-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+}
+.fx-wx-actions-hint {
+  justify-content: flex-end;
+  margin-top: -6px;
+}
+.fx-btn-danger {
+  color: var(--danger) !important;
+}
+.fx-btn-danger:hover {
+  background: color-mix(in srgb, var(--danger) 12%, transparent) !important;
+}
+.fx-wx-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.fx-wx-box .fx-wx-field {
+  margin-top: 4px;
+}
+.fx-wx-result {
+  margin-top: var(--sp-2);
+}
+
+/* 結果表格 */
+.fx-wtable-scroll {
+  position: relative;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.fx-wtable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+}
+.fx-wtable th {
+  padding: 10px 12px;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-3);
+  background: var(--surface-2);
+  white-space: nowrap;
+}
+.fx-wtable td,
+.fx-wtable tbody th {
+  padding: 8px 12px;
+  border-top: 1px solid var(--border);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.fx-wtable tbody th {
+  font-size: var(--fs-sm);
+  color: var(--text);
+  background: transparent;
+  font-variant-numeric: tabular-nums;
+}
+.fx-wtable-time {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.fx-wtable-time .badge {
+  margin-left: 8px;
+}
+.fx-wtable tr.is-active td,
+.fx-wtable td.is-active {
+  background: color-mix(in srgb, var(--success) 12%, var(--surface));
+}
+.fx-wtable tr.is-off td {
+  opacity: 0.5;
+}
+.fx-wtable tr.is-off td:last-child {
+  opacity: 1;
+}
+.fx-daytable th:not(:first-child),
+.fx-daytable td {
+  text-align: center;
+}
+.fx-daytable td.is-active {
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--success) 55%, transparent);
+}
+.fx-daytable td.is-past {
+  opacity: 0.55;
+}
+.fx-daycell {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.fx-wxpair {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.fx-wxpair-arrow {
+  color: var(--text-3);
+}
+.fx-cond-n {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.fx-cond-icons {
+  display: inline-flex;
+  gap: 2px;
+}
+.fx-cond-actions {
+  display: inline-flex;
+  gap: 2px;
+}
+.fx-wx-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+.fx-wx-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+.fx-share-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2) var(--sp-3);
+  padding: var(--sp-3);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--gold-line);
+  background: var(--gold-soft);
+}
+.fx-share-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
 /* ---------- 響應式 ---------- */
 @media (max-width: 1279px) {
   .fx-row.no-spot {
@@ -2707,6 +3120,25 @@ tr.is-caught .fx-cname-name,
   .fx-filter-btn {
     margin-left: 0;
   }
+  .fx-wx-tab {
+    font-size: var(--fs-sm);
+    padding: 0 4px;
+  }
+  .fx-fc-zone {
+    width: 104px;
+    min-width: 104px;
+    max-width: 104px;
+    padding: 0 6px 0 10px;
+    font-size: 12px;
+    white-space: normal;
+    line-height: 1.3;
+  }
+  thead .fx-fc-zone {
+    padding-left: 10px;
+  }
+  .fx-fc thead th {
+    min-width: 48px;
+  }
   /* 手機：固定欄窄一點，留空間給倒數 */
   .fx-ctable-act {
     width: 60px;
@@ -2794,12 +3226,6 @@ tr.is-caught .fx-cname-name,
     padding: var(--sp-4) var(--sp-4) calc(var(--sp-6) + env(safe-area-inset-bottom));
     animation-name: fx-sheet-in;
   }
-  .fx-finder {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .fx-finder > .fx-field:first-child {
-    grid-row: auto;
-  }
   .tool-tab {
     padding: 0 10px;
   }
@@ -2830,10 +3256,6 @@ tr.is-caught .fx-cname-name,
   .fx-chip {
     min-height: 40px;
   }
-  .fx-star {
-    width: 40px;
-    height: 40px;
-  }
   .fx-link-fish {
     min-height: 44px;
   }
@@ -2847,6 +3269,13 @@ tr.is-caught .fx-cname-name,
     height: 40px;
   }
   .fx-filter-opt {
+    min-height: 44px;
+  }
+  .fx-hour {
+    min-width: 44px;
+    height: 40px;
+  }
+  .fx-seg-btn {
     min-height: 44px;
   }
   .fx-tree-row,

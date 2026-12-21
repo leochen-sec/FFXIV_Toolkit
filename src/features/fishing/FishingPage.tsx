@@ -18,7 +18,7 @@ const VIEWS: { v: FishView; label: string; short: string; icon: typeof Timer }[]
   { v: 'clock', label: '釣魚時鐘', short: '時鐘', icon: Timer },
   { v: 'log', label: '魚類圖鑑', short: '圖鑑', icon: BookOpen },
   { v: 'ocean', label: '出海垂釣', short: '海釣', icon: Ship },
-  { v: 'weather', label: '天氣預報', short: '天氣', icon: CloudSun },
+  { v: 'weather', label: '天氣計算器', short: '天氣', icon: CloudSun },
 ];
 
 function useFishingRoute() {
@@ -103,7 +103,10 @@ export default function FishingPage() {
   );
   const setClock = useCallback((fn: (c: FishingState['clock']) => FishingState['clock']) => setState((s) => ({ ...s, clock: fn(s.clock) })), [setState]);
   const setLog = useCallback((fn: (c: FishingState['log']) => FishingState['log']) => setState((s) => ({ ...s, log: fn(s.log) })), [setState]);
-  const toggleZone = useCallback((id: number) => setState((s) => ({ ...s, weatherZones: toggleIn(s.weatherZones, id) })), [setState]);
+  const setWeather = useCallback(
+    (fn: (w: FishingState['weather']) => FishingState['weather']) => setState((s) => ({ ...s, weather: fn(s.weather) })),
+    [setState],
+  );
 
   // 寬螢幕的圖鑑釣場頁把詳細資料放在右側面板，其他情況用彈出面板
   const wide = useMediaQuery('(min-width: 1280px)');
@@ -198,7 +201,9 @@ export default function FishingPage() {
               wide={wide}
             />
           )}
-          {route.view === 'weather' && <WeatherView data={data} index={index} state={state} toggleZone={toggleZone} />}
+          {route.view === 'weather' && (
+            <WeatherView data={data} index={index} weather={state.weather} setWeather={setWeather} tab={route.tab ?? 'forecast'} share={route.share} />
+          )}
           {route.view === 'ocean' &&
             (route.route !== undefined ? (
               <OceanRouteView data={data} index={index} routeId={route.route} openFish={openFish} />

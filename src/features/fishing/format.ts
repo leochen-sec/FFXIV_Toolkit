@@ -19,6 +19,24 @@ const dayFmt = new Intl.DateTimeFormat('zh-TW', { month: 'numeric', day: 'numeri
 /** 本地時間 HH:MM */
 export const formatClock = (t: number) => timeFmt.format(t);
 
+const pad2 = (n: number) => String(n).padStart(2, '0');
+/** 本地時間 HH:MM:SS */
+export function formatClockSec(t: number): string {
+  const d = new Date(t);
+  return `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
+}
+/** 本地日期 12/21 */
+export function formatMonthDay(t: number): string {
+  const d = new Date(t);
+  return `${d.getMonth() + 1}/${d.getDate()}`;
+}
+/** 時間長度的簡寫：23m、8h、1h10m */
+export function formatSpan(ms: number): string {
+  const m = Math.round(ms / 60_000);
+  if (m < 60) return `${m}m`;
+  return m % 60 ? `${Math.floor(m / 60)}h${m % 60}m` : `${m / 60}h`;
+}
+
 /** 本地日期：今天／明天／12/22 (二) */
 export function formatDay(t: number, now: number): string {
   const day = (x: number) => {
@@ -46,13 +64,14 @@ export const formatPatch = (v: number) => (Number.isInteger(v) ? v.toFixed(1) : 
 /** 資料片分組（2.x … 7.x） */
 export const expansionOf = (f: Fish) => Math.floor(f.v);
 
+/** 資料片（名稱取自台服 ExVersion） */
 export const EXPANSIONS = [
-  { v: 2, label: '2.x', name: '重生之境' },
+  { v: 2, label: '2.x', name: '新生艾奧傑亞' },
   { v: 3, label: '3.x', name: '蒼天伊修加爾德' },
   { v: 4, label: '4.x', name: '紅蓮解放者' },
-  { v: 5, label: '5.x', name: '暗影使者' },
-  { v: 6, label: '6.x', name: '曉月終焉' },
-  { v: 7, label: '7.x', name: '金曦遺輝' },
+  { v: 5, label: '5.x', name: '漆黑反叛者' },
+  { v: 6, label: '6.x', name: '曉月之終途' },
+  { v: 7, label: '7.x', name: '黃金遺產' },
 ] as const;
 
 export const TUG_LABEL = { 1: '輕', 2: '中', 3: '重' } as const;

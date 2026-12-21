@@ -17,6 +17,12 @@ export function formatEt(t: number): string {
   return `${String(Math.floor(totalMin / 60)).padStart(2, '0')}:${String(totalMin % 60).padStart(2, '0')}`;
 }
 
+/** 艾歐澤亞日期（一年 12 個月、每月 32 天） */
+export function etDate(t: number): { month: number; day: number } {
+  const days = Math.floor(t / ET_DAY_MS);
+  return { month: (Math.floor(days / 32) % 12) + 1, day: (days % 32) + 1 };
+}
+
 /** 這個時間所在天氣時段的開始時間 */
 export function periodStart(t: number): number {
   return Math.floor(t / PERIOD_MS) * PERIOD_MS;

@@ -15,6 +15,8 @@ const sheet = sheetReader(SRC);
 const SPEAR_OFFSET = 100000;
 /** 出海垂釣的 TerritoryIntendedUse */
 const OCEAN_USE = 46;
+/** TerritoryIntendedUse：宇宙探索 */
+const COSMIC_USE = 60;
 
 // ---- Fish Tracker 資料（data.js 每個區段都是一行 JSON，用 JSON.parse 讀，不執行下載的程式碼）----
 const tracker = {};
@@ -578,6 +580,12 @@ for (const r of Weather.rows) {
 for (const [k, s] of Object.entries(spots)) if (!s.f.length) delete spots[k];
 const usedZones = new Set(Object.values(spots).map((s) => s.z));
 for (const k of Object.keys(zones)) if (!usedZones.has(int(k))) delete zones[k];
+// 宇宙探索的行星沒有釣場，但天氣預報比照魚糕一起列出
+for (const t of TerritoryType.rows) {
+  if (int(t.f('TerritoryIntendedUse')) !== COSMIC_USE || zones[t.key]) continue;
+  const z = zone(t.key);
+  if (!z?.w) delete zones[t.key];
+}
 
 const [tcSource, trackerSource, teamcraftSource] = await Promise.all([readSource(SRC), readSource(TRACKER), readSource(TEAMCRAFT)]);
 const data = {

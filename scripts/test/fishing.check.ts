@@ -4,6 +4,7 @@ import { ET_HOUR_MS, PERIOD_MS, etHours, weatherAt } from '../../src/features/fi
 import { availability, averageDowntime, findWindows, fishStatus, isConditional } from '../../src/features/fishing/windows.ts';
 import { VOYAGE_MS, routeTargets, voyagesAt } from '../../src/features/fishing/ocean.ts';
 import type { Fish, FishingData } from '../../src/features/fishing/types.ts';
+import { ALL_HOURS, condWindows, decodeConds, encodeConds, hoursText } from '../../src/features/fishing/weather.ts';
 
 const data: FishingData = JSON.parse(readFileSync('public/data/fishing.json', 'utf8'));
 let failures = 0;
@@ -195,6 +196,45 @@ for (const f of data.fish) {
   for (let i = 0; i + 1 < ws.length; i++) gap += ws[i + 1].start - ws[i].end;
   const avg = averageDowntime(f, ratesOf(f), from, 12);
   if (avg === undefined || Math.abs(avg - gap / (ws.length - 1)) > 1) fail('averageDowntime mismatch');
+}
+
+// 9) 天氣計算器：與魚糕地區計算器的結果相同；與魚的時段引擎一致；分享連結可還原
+{
+  const wid = (n: string) => Number(Object.entries(data.weathers).find(([, w]) => w.n === n)![0]);
+  const from = Date.parse('2026-12-21T01:53:00+08:00');
+  // 東拉諾西亞：碧空 → 小雨，不限時間（魚糕顯示的前 10 個時間窗口，UTC+8）
+  const got = condWindows(data.zones[137].w, { p: [wid('碧空')], w: [wid('小雨')], h: ALL_HOURS }, from, 10);
+  const expected = [
+    '2026-12-21T05:43:20', '2026-12-21T11:10:00', '2026-12-21T23:36:40', '2026-12-22T02:43:20', '2026-12-22T08:10:00',
+    '2026-12-23T05:33:20', '2026-12-23T07:06:40', '2026-12-23T11:00:00', '2026-12-23T18:23:20', '2026-12-24T21:13:20',
+  ];
+  expected.forEach((at, i) => {
+    const g = got[i];
+    if (!g || g.start !== Date.parse(`${at}+08:00`) || g.end - g.start !== PERIOD_MS)
+      fail(`weather window #${i}: expected ${at}, got ${g ? new Date(g.start).toISOString() : 'none'}`);
+  });
+  // 有時間與天氣條件的魚：以小時遮罩表示的條件，算出的時段與魚的時段引擎相同
+  let compared = 0;
+  for (const f of data.fish) {
+    if (compared >= 40 || !f.t || !(f.w || f.pw) || f.t.some((h) => !Number.isInteger(h))) continue;
+    const rates = ratesOf(f);
+    let mask = 0;
+    const end = f.t[1] % 24;
+    let h = f.t[0] % 24;
+    do {
+      mask |= 1 << h;
+      h = (h + 1) % 24;
+    } while (h !== end);
+    const a = findWindows(f, rates, from, 5).map((w) => `${w.start}-${w.end}`).join();
+    const b = condWindows(rates, { p: f.pw ?? [], w: f.w ?? [], h: mask }, from, 5).map((w) => `${w.start}-${w.end}`).join();
+    if (a !== b) fail(`condWindows != findWindows for fish ${f.id}`);
+    compared++;
+  }
+  if (compared < 20) fail(`only ${compared} fish compared`);
+  if (hoursText(ALL_HOURS) !== '0:00 - 23:59') fail(`hoursText all: ${hoursText(ALL_HOURS)}`);
+  if (hoursText((1 << 22) | (1 << 23) | 1 | 2) !== '22:00 - 1:59') fail(`hoursText wrap: ${hoursText((1 << 22) | (1 << 23) | 1 | 2)}`);
+  const conds = [{ z: 137, p: [wid('碧空')], w: [wid('小雨')], h: ALL_HOURS }, { z: 134, p: [], w: [wid('晴朗')], h: 0xff00, i: 7937 }];
+  if (JSON.stringify(decodeConds(encodeConds(conds), data)) !== JSON.stringify(conds)) fail('share round trip');
 }
 
 console.log(`conditional fish ${conditional}, no window within search range ${never}, ${elapsed.toFixed(0)} ms`);

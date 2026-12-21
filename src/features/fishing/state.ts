@@ -1,3 +1,5 @@
+import { cleanConds, type ForecastMode, type WeatherCond } from './weather';
+
 export const STORAGE_KEY = 'ff14tool.fishing';
 
 /** 釣魚時鐘的顯示模式（比照魚糕）：列表、簡易列表、時間軸、卡片、簡易卡片 */
@@ -24,8 +26,13 @@ export interface FishingState {
   log: {
     kind: LogKind;
   };
-  /** 天氣預報釘選的地區 */
-  weatherZones: number[];
+  weather: {
+    /** 地區天氣預報的分類方式與選取的分組 */
+    mode: ForecastMode;
+    group: string;
+    /** 條件列表 */
+    conds: WeatherCond[];
+  };
 }
 
 export const emptyState = (): FishingState => ({
@@ -34,7 +41,7 @@ export const emptyState = (): FishingState => ({
   pinned: [],
   clock: { mode: 'table', off: [] },
   log: { kind: 'fish' },
-  weatherZones: [],
+  weather: { mode: 'region', group: '', conds: [] },
 });
 
 const numList = (x: unknown): number[] => (Array.isArray(x) ? x.filter((n): n is number => Number.isInteger(n)) : []);
@@ -46,6 +53,7 @@ export function migrateState(raw: unknown): FishingState {
   const r = raw as Partial<FishingState>;
   const clock = (r.clock ?? {}) as Partial<FishingState['clock']>;
   const log = (r.log ?? {}) as Partial<FishingState['log']>;
+  const weather = (r.weather ?? {}) as Partial<FishingState['weather']>;
   return {
     v: 1,
     caught: numList(r.caught),
@@ -57,7 +65,11 @@ export function migrateState(raw: unknown): FishingState {
     log: {
       kind: log.kind === 'spear' ? 'spear' : 'fish',
     },
-    weatherZones: numList(r.weatherZones),
+    weather: {
+      mode: weather.mode === 'version' ? 'version' : 'region',
+      group: typeof weather.group === 'string' ? weather.group : '',
+      conds: cleanConds(weather.conds),
+    },
   };
 }
 
